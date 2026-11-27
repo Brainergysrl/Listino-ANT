@@ -1,0 +1,18 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const M=require('../business-math.js');
+const {create}=require('../business-report.js');
+const {PDFDocument}=require('../vendor/pdf-lib.min.js');
+test('PDF cliente dimostrativo: quattro pagine, metadati e creazione dai medesimi flussi',async()=>{
+ const input={investment:78500,consumption:610000,price:.3,energyGrowth:0,horizon:20,discountRate:0,tax:null};
+ const comparison=M.compareProjects(input,.7,'PRO');
+ comparison.report={...input,client:'Cliente dimostrativo srl',date:'27/11/2026',line:'PRO',power:400,cabinet:'IP21',cloudYears:1,dimensions:[90,120,190],weight:1420,rows:[{label:'ANT PRO 400 kVA',euros:77000},{label:'Trasporto',euros:1500}]};
+ const bytes=await create(comparison);const pdf=await PDFDocument.load(bytes);
+ assert.equal(pdf.getPageCount(),4);assert.equal(pdf.getTitle(),'Business plan ANT - Cliente dimostrativo srl');assert.ok(bytes.length>10000);
+});
+test('PDF con agevolazione e prezzo variabile su cinque anni',async()=>{
+ const input={investment:84500,consumption:610000,price:.3,energyGrowth:-2,horizon:5,discountRate:0,tax:{eligible:84500,prior:0,taxRate:24,coefficient:20,startYear:1}};
+ const c=M.compareProjects(input,.7,'PRO');
+ c.report={...input,client:'Cliente dimostrativo srl',date:'27/11/2026',line:'PRO',power:400,cabinet:'IP21',cloudYears:5,dimensions:[90,120,190],weight:1420,rows:[{label:'ANT PRO 400 kVA',euros:77000},{label:'Trasporto',euros:1500},{label:'Cloud 5 anni',euros:6000}]};
+ const pdf=await PDFDocument.load(await create(c));assert.equal(pdf.getPageCount(),4);assert.ok(c.model.tax.remaining>0);
+});

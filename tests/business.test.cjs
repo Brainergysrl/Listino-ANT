@@ -1,11 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { estimateSaving, compareProjects, suggestedEligible, parseDecimal, extraDeduction, taxSchedule, project } = require('../business-math.js');
+const { netPresentValue, internalRate, profitability, estimateSaving, compareProjects, suggestedEligible, parseDecimal, extraDeduction, taxSchedule, project } = require('../business-math.js');
 const calculator = require('../calculator.js');
 const catalogue = require('../catalogue.js');
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-6, `${a} ≠ ${b}`);
-const example = { investment: 78500, consumption: 610000, price: .30, savingPercent: 14, maintenance: 0, horizon: 20, discountRate: 0,
-  tax: { eligible: 77000, prior: 0, taxRate: 24, coefficient: 20, startYear: 1 } };
+const example = { investment: 78500, consumption: 610000, price: .30, savingPercent: 14, horizon: 20, discountRate: 0,
+  tax: { eligible: 78500, prior: 0, taxRate: 24, coefficient: 20, startYear: 1 } };
 test('input italiano: vuoti, separatori ambigui e testo non diventano zero', () => {
  assert.equal(parseDecimal(''), null); assert.equal(parseDecimal('0'),0);assert.equal(parseDecimal('0,30'),.3);
  for (const value of ['610.000,50','1e4','-1','Infinity','abc','0,']) assert.equal(parseDecimal(value),null);
@@ -13,8 +13,8 @@ test('input italiano: vuoti, separatori ambigui e testo non diventano zero', () 
 test('caso reale PRO 400: prezzo, energia, incentivo e saldo ventennale', () => {
  const config = calculator.calculate({power:400,pro:true,meter:false,cabinet:'IP21',years:1},catalogue);
  assert.equal(config.total,7850000);assert.equal(config.product.base,7700000);
- const p = project(example); near(p.energy,85400);near(p.gross,25620);near(p.tax.benefit,33264);
- assert.equal(p.paybackBase,4);assert.equal(p.paybackTax,3);near(p.rows[20].base,433900);near(p.rows[20].withTax,467164);
+ const p = project(example); near(p.energy,85400);near(p.gross,25620);near(p.tax.benefit,33912);
+ assert.equal(p.paybackBase,4);assert.equal(p.paybackTax,3);near(p.rows[20].base,433900);near(p.rows[20].withTax,467812);
 });
 test('la maggiorazione si applica a scaglioni, non al costo intero al tasso marginale', () => {
  near(extraDeduction(3000000),5000000);near(extraDeduction(100000,2450000),140000);
@@ -22,29 +22,29 @@ test('la maggiorazione si applica a scaglioni, non al costo intero al tasso marg
  near(extraDeduction(77000,20000000),0);
 });
 test('180% aggiuntivo con aliquota 24% dà 43,2%, senza deduzione ordinaria duplicata', () => {
- near(taxSchedule(example.tax).benefit,77000*.432);
+ near(taxSchedule(example.tax).benefit,78500*.432);
 });
 test('coefficiente 20%: prima e ultima quota dimezzate, nessun anticipo anno zero', () => {
- const p=taxSchedule(example.tax);assert.equal(p.annual[0],0);near(p.annual[1],3326.4);
- near(p.annual[2],6652.8);near(p.annual[6],3326.4);near(p.annual[7],0);near(p.inHorizon,33264);near(p.remaining,0);
+ const p=taxSchedule(example.tax);assert.equal(p.annual[0],0);near(p.annual[1],3391.2);
+ near(p.annual[2],6782.4);near(p.annual[6],3391.2);near(p.annual[7],0);near(p.inHorizon,33912);near(p.remaining,0);
 });
 test('decorrenza posticipata e coefficienti lenti: beneficio oltre orizzonte separato', () => {
- const p=taxSchedule({...example.tax,coefficient:5,startYear:3});near(p.annual[1],0);near(p.annual[2],0);near(p.annual[3],831.6);
+ const p=taxSchedule({...example.tax,coefficient:5,startYear:3});near(p.annual[1],0);near(p.annual[2],0);near(p.annual[3],847.8);
  assert.ok(p.remaining>0);near(p.remaining+p.inHorizon,p.benefit);
 });
 test('cloud solo anticipato: primo anno gratuito, nessun rinnovo e base ANT + cloud', () => {
  for(const years of [1,2,5]) {
   const config=calculator.calculate({power:400,pro:true,meter:false,cabinet:'IP21',years},catalogue);
   const cloud=(years-1)*1500;
-  near(config.total/100,78500+cloud);near(suggestedEligible(config.rows),77000+cloud);
+  near(config.total/100,78500+cloud);near(suggestedEligible(config.rows),78500+cloud);
   const p=project({...example,investment:config.total/100,tax:{...example.tax,eligible:suggestedEligible(config.rows)}});
   for(const row of p.rows.slice(1)) near(row.costs,0);
-  near(p.rows[20].base,433900-cloud);near(p.tax.benefit,(77000+cloud)*.432);
+  near(p.rows[20].base,433900-cloud);near(p.tax.benefit,(78500+cloud)*.432);
  }
 });
-test('base fiscale automatica esclude trasporto e costi ignoti, senza inventare ANT',()=>{
+test('base fiscale automatica include il trasporto e mantiene ignoti i costi non quotati',()=>{
  assert.equal(suggestedEligible([{key:'ant',cents:null},{key:'cloud',cents:0}]),null);
- near(suggestedEligible([{key:'ant',cents:7700000},{key:'cloud',cents:150000},{key:'transport',cents:150000}]),78500);
+ near(suggestedEligible([{key:'ant',cents:7700000},{key:'cloud',cents:150000},{key:'transport',cents:150000}]),80000);
 });
 test('orizzonti 5, 10 e 20: righe, saldi e beneficio entro il periodo scelto',()=>{
  for(const horizon of [5,10,20]){
@@ -52,18 +52,18 @@ test('orizzonti 5, 10 e 20: righe, saldi e beneficio entro il periodo scelto',()
   near(p.rows[horizon].base,25620*horizon-78500);
   near(p.tax.inHorizon+p.tax.remaining,p.tax.benefit);
  }
- const five=project({...example,horizon:5});near(five.tax.inHorizon,29937.6);near(five.tax.remaining,3326.4);
+ const five=project({...example,horizon:5});near(five.tax.inHorizon,30520.8);near(five.tax.remaining,3391.2);
  const low=project({...example,horizon:5,savingPercent:1,tax:null});assert.equal(low.paybackBase,null);
 });
-test('installazione, gestione e VAN peggiorano il rendimento in modo coerente', () => {
- const base=project(example);const p=project({...example,investment:88500,maintenance:2000,discountRate:5});
- near(p.rows[20].base,base.rows[20].base-50000);assert.ok(p.npvBase<p.rows[20].base);near(p.rows[0].base,-88500);
+test('costo macchina e VAN: nessun costo di installazione o gestione implicito', () => {
+ const base=project(example);const p=project({...example,investment:88500,discountRate:5});
+ near(p.rows[20].base,base.rows[20].base-10000);assert.ok(p.npvBase<p.rows[20].base);near(p.rows[0].base,-88500);
 });
 test('nessun incentivo: la colonna fiscale e il VAN incentivato sono assenti', () => {
  const p=project({...example,tax:null});assert.equal(p.tax,null);assert.equal(p.paybackTax,null);assert.equal(p.npvTax,null);
 });
-test('risparmio nullo, tariffa zero o costi eccessivi: nessun falso payback', () => {
- for(const change of [{savingPercent:0},{price:0},{maintenance:30000}]){
+test('risparmio nullo, tariffa zero: nessun falso payback', () => {
+ for(const change of [{savingPercent:0},{price:0}]){
   const p=project({...example,...change,tax:null});assert.equal(p.paybackBase,null);assert.ok(p.rows[20].base<0);
  }
 });
@@ -110,4 +110,33 @@ test('i due piani condividono costi, durata e incentivo senza duplicare agevolaz
  }
  const off=compareProjects({...example,tax:null},.7,'PRO');
  assert.equal(off.model.tax,null);assert.equal(off.reference.tax,null);assert.equal(off.model.paybackTax,null);assert.equal(off.reference.npvTax,null);
+});
+
+test('TIR noto, VAN nullo al TIR e profittevolezza coerente con il tasso',()=>{
+ near(internalRate([-100,110]),.1);near(netPresentValue([-100,110],.1),0);
+ const p=project({...example,tax:null});near(netPresentValue(p.rows.map(r=>r.net),p.irrBase),0);
+ assert.equal(profitability(p).code,'favourable');
+ const expensive=project({...example,tax:null,discountRate:90});assert.equal(profitability(expensive).code,'unfavourable');
+ const equality=project({...example,tax:null,discountRate:p.irrBase*100});assert.equal(profitability(equality).code,'balanced');
+});
+test('TIR negativo, assente e flussi non convenzionali gestiti esplicitamente',()=>{
+ near(internalRate([-100,50]),-.5);
+ assert.equal(internalRate([-100,0,0]),null);assert.equal(internalRate([0,100]),null);
+ assert.equal(internalRate([-100,150,-20]),null);
+ assert.throws(()=>internalRate([NaN,100]),RangeError);
+});
+test('variazione annua nominale: prezzo iniziale invariato e stesso andamento nei due scenari',()=>{
+ const p=compareProjects({...example,energyGrowth:-5},.7,'PRO');
+ near(p.model.rows[1].price,.3);near(p.model.rows[2].price,.285);
+ near(p.model.rows[20].price,.3*.95**19);
+ near(p.model.rows[2].gross/p.model.rows[1].gross,.95);
+ near(p.reference.rows[2].gross/p.reference.rows[1].gross,.95);
+ assert.ok(p.model.npvBase<compareProjects(example,.7,'PRO').model.npvBase);
+ near(parseDecimal('-2,5',true),-2.5);assert.equal(parseDecimal('-2,5'),null);
+ assert.throws(()=>project({...example,energyGrowth:-100}),RangeError);
+});
+test('trasporto da quotare incluso nella base solo con attribuzione non ambigua',()=>{
+ const rows=[{key:'ant',cents:7700000},{key:'cloud',cents:0},{key:'transport',cents:null}];
+ assert.equal(suggestedEligible(rows),null);near(suggestedEligible(rows,3000),80000);
+ assert.equal(suggestedEligible([...rows,{key:'cabinet',cents:null}],3000),null);
 });
