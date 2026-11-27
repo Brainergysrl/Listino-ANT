@@ -129,7 +129,14 @@
     yy=lines('Riferimenti metodologici: Reserve Bank of Australia, Firms’ Investment Decisions and Interest Rates; NIST Handbook 135, Life-Cycle Costing Manual. Fiscalità: MIMIT, Nuovo Piano Transizione 5.0 - Iperammortamento 2026.',L,yy,CW,7.4,{color:C.muted});
     if(yy>770)throw new Error('Contenuto del report troppo lungo per il formato previsto');
     // Footer su tutte le pagine, con intestatario e revisione.
-    const pages=pdf.getPages();for(let i=0;i<pages.length;i++){page=pages[i];line(L,793,R,793);text(`Brainergy / ANT - ${r.client.length>65?r.client.slice(0,62)+'...':r.client}`,L,803,7,{color:C.muted});text(`${r.date}  |  ${i+1} / ${pages.length}`,R,803,7,{right:true,color:C.muted});}
+    const pages=pdf.getPages();
+    if (r.includeTechnical) {
+      const technical = isNode ? require('./technical-report.js') : root.ANTTechnicalReport;
+      const appendix = await PDFDocument.load(await technical.create({client:r.client, factor:data.factor, date:r.date, pageOffset:pages.length}, assets));
+      const copied = await pdf.copyPages(appendix, appendix.getPageIndices());
+      copied.forEach(p => pdf.addPage(p));
+    }
+    const totalPages=pdf.getPageCount();for(let i=0;i<pages.length;i++){page=pages[i];line(L,793,R,793);text(`Brainergy / ANT - ${r.client.length>65?r.client.slice(0,62)+'...':r.client}`,L,803,7,{color:C.muted});text(`${r.date}  |  ${i+1} / ${totalPages}`,R,803,7,{right:true,color:C.muted});}
     return pdf.save();
   }
   const api={create};if(isNode)module.exports=api;else root.ANTBusinessReport=api;

@@ -40,7 +40,7 @@
     section('La protezione del cabinet','Il codice IP descrive la protezione dell’involucro. IP21: corpi solidi da 12,5 mm e gocce verticali. IP54: polvere in quantità dannose e spruzzi da ogni direzione. IP65: protezione totale dalla polvere e getti d’acqua da ogni direzione. La scelta dipende dall’ambiente e dalle condizioni di installazione.');
     y=wrap(content.source,y,8.5)+10;
     wrap('Riferimenti didattici: Schneider Electric Electrical Installation Guide, Power factor e Harmonic distortion indicators; EIA, Measuring electricity. Risultati del modello da verificare con misure sull’impianto.',y,8.5);
-    const pages=doc.getPages();pages.forEach((p,i)=>{page=p;line(L,792,R,792);text('ANT / Brainergy',L,803,8,grey);text(`${input.date || ''}   |   ${i+1} / ${pages.length}`,R-130,803,8,grey);});
+    const pages=doc.getPages();pages.forEach((p,i)=>{page=p;line(L,792,R,792);text('ANT / Brainergy',L,803,8,grey);text(`${input.date || ''}   |   ${i+1+(input.pageOffset||0)} / ${pages.length+(input.pageOffset||0)}`,R-130,803,8,grey);});
     return doc.save();
   }
   if(node)module.exports={create};else root.ANTTechnicalReport={create};

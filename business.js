@@ -243,7 +243,7 @@
   $('open-business').addEventListener('click', () => { panel.hidden = false; $('bp-inputs').open = true; invalidate(); panel.scrollIntoView({ block: 'start' }); $('business-title').focus({ preventScroll: true }); });
   $('bp-print').addEventListener('click', async () => {
     if (!lastPlan) return;
-    const snapshot = lastPlan;
+    const snapshot = { ...lastPlan, report: { ...lastPlan.report, includeTechnical: $('bp-include-technical').checked } };
     $('bp-print').disabled = true;
     $('bp-print').textContent = 'Preparazione PDF…';
     try {

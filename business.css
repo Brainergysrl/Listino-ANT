@@ -17,3 +17,5 @@
 .bp-profitability{padding:20px 22px;background:#f3f5f6;border-left:4px solid #87939a;border-radius:4px;margin:22px 0}.bp-profitability h3{font-size:20px;margin-bottom:12px}.bp-profitability>p{font-size:13px;line-height:1.7;margin-top:8px}.bp-profitability.favourable{background:#edf8f3;border-color:#16825f}.bp-profitability.unfavourable{background:#fff4ed;border-color:#a35d2a}.bp-profitability .help{font-size:11px}.bp-kpis:not(.has-tax){grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1100px){.bp-kpis:not(.has-tax){grid-template-columns:1fr 1fr}}
 @media(max-width:720px){.bp-kpis:not(.has-tax){grid-template-columns:1fr}.bp-profitability{padding:16px}}
+
+.bp-pdf-option{margin:20px 0 8px;align-items:flex-start}.bp-pdf-option+ .help{margin-bottom:20px}@media print{.bp-pdf-option,.bp-pdf-option+.help{display:none}}

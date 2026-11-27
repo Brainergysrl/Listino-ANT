@@ -17,14 +17,16 @@
   <link rel="stylesheet" href="styles.css?v=accb037fa304">
   <script src="catalogue.js?v=6c5e0bcfbfb0" defer></script>
   <script src="calculator.js?v=07194e347bf2" defer></script>
-  <link rel="stylesheet" href="business.css?v=14e759236396">
+  <link rel="stylesheet" href="business.css?v=1201e1ca667a">
   <script src="business-math.js?v=a73ae79d9237" defer></script>
   <script src="vendor/pdf-lib.min.js?v=0f9a5cad0794" defer></script>
   <script src="report-assets.js?v=c310ee65227f" defer></script>
-  <script src="business-report.js?v=3dba4c15aa94" defer></script>
-  <script src="business.js?v=154fa9e4b9f2" defer></script>
+  <script src="technical-content.js?v=b6b97de9d176" defer></script>
+  <script src="technical-report.js?v=2da9a0872fde" defer></script>
+  <script src="business-report.js?v=d52053928213" defer></script>
+  <script src="business.js?v=0904d0dd5b93" defer></script>
   <script src="app.js?v=e79237da8484" defer></script>
-  <script src="technical-context.js?v=66d38c72d86a" defer></script>
+  <script src="technical-context.js?v=da506cc98037" defer></script>
 </head>
 <body>
   <header class="header">
@@ -71,6 +73,7 @@
     </div>
     <section class="business-plan" id="business-plan" aria-labelledby="business-title" hidden>
       <div class="bp-heading"><div><span class="bp-eyebrow" id="bp-horizon-heading">BUSINESS PLAN SU RICHIESTA</span><h2 id="business-title" tabindex="-1">Il valore del tuo ANT.</h2><p id="bp-model"></p></div><button type="button" class="page-button" id="bp-print" disabled>Scarica PDF presentazione</button></div>
+      <label class="bp-check bp-pdf-option"><input id="bp-include-technical" type="checkbox"> Includi i riferimenti tecnici in fondo al PDF</label><p class="help">Opzione facoltativa: un unico documento con business plan e allegato tecnico, intestato allo stesso cliente.</p>
       <p class="bp-premise">Il piano principale usa la stima ricavata dal FP/cosphi della bolletta, con perdite ipotizzate al 20% del prelievo a FP = 1 e obiettivo FP = 0,99. Il confronto usa le medie dichiarate dal produttore: 10% per Lite/Industry e 14% per PRO. Entrambi sono scenari previsionali, da verificare sull’impianto.</p>
       <details class="bp-detail" id="bp-inputs"><summary>Dati e ipotesi del business plan</summary>
       <form id="bp-form" novalidate>

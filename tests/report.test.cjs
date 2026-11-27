@@ -24,3 +24,11 @@ test('Allegato tecnico: quattro pagine e valore FP nullo esplicito',async()=>{
  }
  await assert.rejects(report.create({factor:NaN}));
 });
+test('PDF unico: allegato opzionale dopo il piano, senza modificare lo scenario',async()=>{
+ const input={investment:78500,consumption:610000,price:.3,horizon:20,discountRate:0,tax:null};
+ const c=M.compareProjects(input,.7,'PRO');
+ c.report={...input,client:'Cliente dimostrativo',date:'28/11/2026',line:'PRO',power:400,cabinet:'IP21',cloudYears:1,rows:[{label:'Configurazione',euros:78500}],includeTechnical:true};
+ const original=JSON.stringify(c.model);
+ const pdf=await PDFDocument.load(await create(c));assert.equal(pdf.getPageCount(),8);assert.match(pdf.getTitle(),/Business plan/);assert.equal(JSON.stringify(c.model),original);
+ c.report.includeTechnical=false;assert.equal((await PDFDocument.load(await create(c))).getPageCount(),4);
+});
