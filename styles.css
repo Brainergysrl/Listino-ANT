@@ -26,3 +26,5 @@
 .page-button:hover{border-color:var(--accent);color:var(--accent)}
 @media(max-width:720px){.intro>.page-button{margin-top:18px}.evaluation-page .intro>.page-button{margin-top:0}}
 @media print{.intro>.page-button{display:none}}
+
+.header-right{display:flex;align-items:center;gap:30px}.brainergy-logo{display:block;width:74px;height:74px;object-fit:contain;flex:none}@media(max-width:720px){.header-right{gap:12px}.brainergy-logo{width:58px;height:58px}.header{gap:12px}.brand{gap:16px}.app-name{padding-left:16px}}@media(max-width:480px){.brand{gap:10px}.app-name{padding-left:10px;font-size:14px}.brainergy-logo{width:54px;height:54px}}@media(max-width:370px){.brand-logo{max-width:105px}.app-name{font-size:12px}.brainergy-logo{width:48px;height:48px}}

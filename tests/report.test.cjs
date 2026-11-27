@@ -16,3 +16,11 @@ test('PDF con agevolazione e prezzo variabile su cinque anni',async()=>{
  c.report={...input,client:'Cliente dimostrativo srl',date:'27/11/2026',line:'PRO',power:400,cabinet:'IP21',cloudYears:5,dimensions:[90,120,190],weight:1420,rows:[{label:'ANT PRO 400 kVA',euros:77000},{label:'Trasporto',euros:1500},{label:'Cloud 5 anni',euros:6000}]};
  const pdf=await PDFDocument.load(await create(c));assert.equal(pdf.getPageCount(),4);assert.ok(c.model.tax.remaining>0);
 });
+test('Allegato tecnico: quattro pagine e valore FP nullo esplicito',async()=>{
+ const report=require('../technical-report.js');
+ for(const factor of [.7,0,1]) {
+  const bytes=await report.create({client:'Cliente dimostrativo srl',factor,date:'28/11/2026'});
+  const pdf=await PDFDocument.load(bytes);assert.equal(pdf.getPageCount(),4);assert.match(pdf.getTitle(),/Riferimenti tecnici/);
+ }
+ await assert.rejects(report.create({factor:NaN}));
+});

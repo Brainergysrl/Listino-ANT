@@ -44,7 +44,7 @@
     function box(x,top,width,height,color=C.paper) {page.drawRectangle({x,y:H-top-height,width,height,color});}
     function imageFit(img,x,top,w,h) {const scale=Math.min(w/img.width,h/img.height);page.drawImage(img,{x,y:H-top-img.height*scale,width:img.width*scale,height:img.height*scale});}
     function newPage(section) {
-      page=pdf.addPage([W,H]); imageFit(ant,L,27,110,58);imageFit(brain,R-173,33,173,55);line(L,96,R,96);
+      page=pdf.addPage([W,H]); imageFit(ant,L,27,110,58);imageFit(brain,R-66,20,66,66);line(L,96,R,96);
       text(section.toUpperCase(),L,109,9,{bold:true,color:C.blue});
     }
     function table(top, headers, rows, widths, opts={}) {

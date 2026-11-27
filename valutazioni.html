@@ -4,28 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#009b9c">
-  <meta name="description" content="Valutazioni ANT: cosphi, aumento teorico delle perdite e schemi di sfasamento, potenze ed energia.">
-  <title>ANT · Valutazioni</title>
+  <meta name="description" content="Riferimenti tecnici ANT: cosphi, aumento teorico delle perdite e schemi di sfasamento, potenze ed energia.">
+  <title>ANT · Riferimenti tecnici</title>
   <meta name="application-name" content="ANT 2026">
   <meta name="apple-mobile-web-app-title" content="ANT 2026">
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=ac526b7ed7d2">
-  <link rel="stylesheet" href="valutazioni.css?v=240f34dd1e0b">
+  <link rel="stylesheet" href="styles.css?v=accb037fa304">
+  <link rel="stylesheet" href="valutazioni.css?v=f89815d4f857">
   <script src="evaluation-math.js?v=8744bce59831" defer></script>
   <script src="valutazioni.js?v=6b0e909937d5" defer></script>
+  <script src="vendor/pdf-lib.min.js?v=0f9a5cad0794" defer></script>
+  <script src="report-assets.js?v=c310ee65227f" defer></script>
+  <script src="technical-content.js?v=c26363c619d6" defer></script>
+  <script src="technical-report.js?v=4d960d09bfb9" defer></script>
+  <script src="technical-context.js?v=66d38c72d86a" defer></script>
 </head>
 <body>
   <header class="header">
     <div class="brand"><img class="brand-logo" src="assets/ant-logo-clean.png" width="1752" height="897" alt="ANT — Efficiency Saving Environment"><span class="app-name">Listino <strong>09/2026</strong></span></div>
-    <div class="lines" aria-label="Linee ANT"><span class="lite">Lite</span><span class="industry">Industry</span><span class="pro">PRO</span></div>
+    <div class="header-right"><div class="lines" aria-label="Linee ANT"><span class="lite">Lite</span><span class="industry">Industry</span><span class="pro">PRO</span></div><img class="brainergy-logo" src="assets/brainergy-logo.svg" width="1024" height="1024" alt="Brainergy"></div>
   </header>
   <main class="evaluation-page">
     <section class="intro">
-      <div><h1>Valutazioni</h1><p>Parti dal cosphi e visualizza come aumentano le perdite.</p></div>
-      <a class="page-button" href="index.html"><span aria-hidden="true">←</span> Torna al listino</a>
+      <div><h1>Riferimenti tecnici</h1><p>Parti dal cosphi e visualizza come aumentano le perdite.</p></div>
+      <a class="page-button" id="technical-back" href="index.html"><span aria-hidden="true">←</span> Torna al listino</a>
     </section>
+    <section class="technical-export"><div><label for="technical-client">Ragione sociale del cliente (facoltativa)</label><input id="technical-client" maxlength="120" autocomplete="off" placeholder="Nome cliente"><p id="technical-context-note" class="help">Puoi allegare questi riferimenti al business plan.</p></div><button id="technical-pdf" class="page-button" type="button">Scarica PDF riferimenti tecnici</button><p id="technical-status" role="status"></p></section>
     <section class="evaluation-calculator" aria-labelledby="calculation-heading">
       <form id="evaluation-form" novalidate>
         <h2 id="calculation-heading">Inserisci il cosphi della bolletta</h2>
@@ -73,8 +79,10 @@
       </section>
       <details class="calculation-method"><summary>Metodo di calcolo e limiti</summary><div><p><strong>Aumento (%) = (1 / f² − 1) × 100</strong>, dove f è il valore inserito.</p><p>È una stima comparativa delle perdite resistive a parità di potenza utile, tensione, resistenza e durata. Si assume un regime senza THD, nel quale cosphi e FP coincidono. Con f = 0 e potenza utile positiva il modello non dà un risultato finito. Non vengono calcolate le perdite assolute dell’impianto né il risparmio ottenibile con ANT.</p><p>Riferimenti: Schneider Electric, <a href="https://www.electrical-installation.org/enwiki/Why_improve_the_power_factor%3F" target="_blank" rel="noopener noreferrer">corrente e perdite nei cavi</a>; <a href="https://www.electrical-installation.org/enwiki/Harmonic_distortion_indicators_-_Power_factor" target="_blank" rel="noopener noreferrer">differenza tra FP e cos φ</a>; EIA, <a href="https://www.eia.gov/energyexplained/electricity/measuring-electricity.php" target="_blank" rel="noopener noreferrer">differenza tra potenza ed energia</a>; Tektronix, <a href="https://www.tek.com/en/documents/application-note/fundamentals-ac-power-measurements" target="_blank" rel="noopener noreferrer">potenza istantanea, attiva e apparente</a>.</p></div></details>
     </section>
+    <section class="factor-explanation" aria-labelledby="quality-heading"><h2 id="quality-heading">Power quality: i fenomeni da conoscere</h2><p class="factor-intro">La qualità dell’alimentazione riguarda tensione, forma d’onda e continuità, oltre al fattore di potenza. Ogni fenomeno richiede una valutazione specifica.</p><div class="quality-grid"><article><h3>Sfasamento e potenza reattiva</h3><p>Motori e trasformatori possono richiedere corrente reattiva: a parità di potenza attiva, un cosphi basso aumenta la corrente e le perdite resistive nei conduttori. Il rifasamento riduce la componente reattiva richiesta a monte; il beneficio in kWh dipende dalle perdite effettive dell’impianto.</p></article><article><h3>Armoniche e distorsione (THD)</h3><p>Inverter, azionamenti e alimentatori elettronici possono assorbire correnti non sinusoidali. Le armoniche sono componenti a frequenze multiple dei 50 Hz; possono aumentare correnti efficaci, riscaldamento e sollecitazioni. THDi e THDv descrivono la distorsione di corrente e tensione. In loro presenza FP e cosphi possono differire.</p></article><article><h3>Variazioni della tensione</h3><p>Sovratensioni e sottotensioni prolungate modificano le condizioni di lavoro dei carichi. La regolazione della tensione mira a mantenerla nell’intervallo previsto per le utenze; l’effetto sui consumi dipende dal tipo di carico. Buchi e rialzi brevi sono eventi distinti, da caratterizzare per ampiezza e durata.</p></article><article><h3>Sovratensioni impulsive e disturbi elettromagnetici</h3><p>Fulmini e manovre possono produrre impulsi molto rapidi; le commutazioni possono introdurre disturbi ad alta frequenza. Scaricatori coordinati e filtri adeguati limitano le sollecitazioni sulle apparecchiature. La protezione richiede un corretto impianto di terra e un dimensionamento appropriato.</p></article><article><h3>Microinterruzioni e continuità di esercizio</h3><p>Una breve perdita di alimentazione può causare arresti o riavvii. La possibilità di attraversare un evento dipende dalla sua durata e dal carico. La continuità durante un’assenza di rete richiede energia disponibile: autonomia e prestazioni devono essere documentate per il sistema scelto.</p></article><article><h3>Monitoraggio e diagnosi</h3><p>Misure di tensioni, correnti, potenze e consumi aiutano a riconoscere anomalie, individuare sprechi e confrontare periodi equivalenti. Il monitoraggio rende verificabili gli interventi; la certificazione MID riguarda le funzioni metrologiche del misuratore, mentre la diagnosi dei disturbi richiede parametri e strumenti adeguati.</p></article></div></section>
+    <section class="factor-explanation" aria-labelledby="ant-action-heading"><h2 id="ant-action-heading">Come ANT affronta questi fenomeni</h2><article class="ant-action"><h3>Come interviene ANT</h3><p>La brochure ESE presenta ANT come un sistema integrato installato al punto di prelievo, con monitoraggio dei carichi, gestione della tensione e filtraggio dei disturbi. Descrive filtri MLC e protezioni dalle sovratensioni, oltre a Soft Start e Soft Bypass per inserimento e disinserimento graduali. Il bypass riguarda la gestione del dispositivo e va valutato separatamente dall’autonomia durante un blackout.</p></article><article class="ant-action"><h3>Cosa aggiunge la linea PRO</h3><p>Il confronto della brochure attribuisce a PRO un rifasamento multistadio automatico e dinamico (4–8 stadi), un reattore trifase dedicato al trattamento delle armoniche, una gestione migliorata di tensione e microinterruzioni e il misuratore MID incluso. La brochure descrive ANT 2.0 e PRO: per Lite e per le dotazioni del modello attuale occorre verificare la scheda tecnica della configurazione offerta.</p></article><article class="ant-action"><h3>Dal principio al risultato misurabile</h3><p>ANT mira a ridurre le componenti di corrente e i disturbi trattabili dalla sua configurazione, migliorando le condizioni di alimentazione. Limiti di regolazione, attenuazione armonica, coordinamento delle protezioni e prestazioni sulle microinterruzioni vanno confermati dal tecnico. Il risparmio effettivo richiede misure prima e dopo, normalizzate per produzione e condizioni d’uso.</p></article><p class="ip-source">Fonte delle funzioni dichiarate: brochure ESE “ANT / antPRO”, pp. 3, 6–7, 9–10 e 14–18. Le spiegazioni dei fenomeni sono una sintesi tecnica; dotazioni e prestazioni vanno confermate per linea, taglio e revisione.</p></section>
     <section class="ip-guide" aria-labelledby="ip-heading"><div class="ip-heading"><h2 id="ip-heading">Quale protezione scegliere?</h2><p>La prima cifra indica la protezione dai solidi, la seconda dall’acqua.</p></div><div class="ip-grid"><article><h3>IP21 <span>Incluso</span></h3><p>Protezione da corpi solidi di diametro ≥ 12,5 mm e da gocce d’acqua che cadono verticalmente.</p></article><article><h3>IP54</h3><p>Protezione dalla polvere in quantità dannose e dagli spruzzi d’acqua da tutte le direzioni.</p></article><article><h3>IP65</h3><p>Protezione totale dalla polvere e dai getti d’acqua da tutte le direzioni.</p></article></div><p class="ip-source">Descrizioni generali del codice IP: <a href="https://www.keyence.com.sg/ss/products/measure/measurement_library/basic/protection/" target="_blank" rel="noopener noreferrer">guida ai gradi di protezione</a>. La scelta dipende dalle condizioni di installazione.</p></section>
-    <footer class="footer"><span>ANT · Valutazioni</span><span>Nessun dato viene salvato.</span></footer>
+    <footer class="footer"><span>ANT · Riferimenti tecnici</span><span>Nessun dato viene salvato.</span></footer>
   </main>
   <noscript><p class="noscript">Abilita JavaScript per il calcolo e il grafico.</p></noscript>
 </body>
