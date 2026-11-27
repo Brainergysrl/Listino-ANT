@@ -1,10 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseDecimal, extraDeduction, taxSchedule, project } = require('../business-math.js');
+const { suggestedEligible, parseDecimal, extraDeduction, taxSchedule, project } = require('../business-math.js');
 const calculator = require('../calculator.js');
 const catalogue = require('../catalogue.js');
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-6, `${a} ≠ ${b}`);
-const example = { investment: 78500, consumption: 610000, price: .30, savingPercent: 14, maintenance: 0, cloudRenewal: 1500, cloudYears: 1, discountRate: 0,
+const example = { investment: 78500, consumption: 610000, price: .30, savingPercent: 14, maintenance: 0, horizon: 20, discountRate: 0,
   tax: { eligible: 77000, prior: 0, taxRate: 24, coefficient: 20, startYear: 1 } };
 test('input italiano: vuoti, separatori ambigui e testo non diventano zero', () => {
  assert.equal(parseDecimal(''), null); assert.equal(parseDecimal('0'),0);assert.equal(parseDecimal('0,30'),.3);
@@ -14,7 +14,7 @@ test('caso reale PRO 400: prezzo, energia, incentivo e saldo ventennale', () => 
  const config = calculator.calculate({power:400,pro:true,meter:false,cabinet:'IP21',years:1},catalogue);
  assert.equal(config.total,7850000);assert.equal(config.product.base,7700000);
  const p = project(example); near(p.energy,85400);near(p.gross,25620);near(p.tax.benefit,33264);
- assert.equal(p.paybackBase,4);assert.equal(p.paybackTax,3);near(p.rows[20].base,405400);near(p.rows[20].withTax,438664);
+ assert.equal(p.paybackBase,4);assert.equal(p.paybackTax,3);near(p.rows[20].base,433900);near(p.rows[20].withTax,467164);
 });
 test('la maggiorazione si applica a scaglioni, non al costo intero al tasso marginale', () => {
  near(extraDeduction(3000000),5000000);near(extraDeduction(100000,2450000),140000);
@@ -32,10 +32,28 @@ test('decorrenza posticipata e coefficienti lenti: beneficio oltre orizzonte sep
  const p=taxSchedule({...example.tax,coefficient:5,startYear:3});near(p.annual[1],0);near(p.annual[2],0);near(p.annual[3],831.6);
  assert.ok(p.remaining>0);near(p.remaining+p.inHorizon,p.benefit);
 });
-test('cloud acquistato non viene pagato due volte nei flussi', () => {
- const p=project({...example,cloudYears:5,investment:84500});
- for(let i=1;i<=5;i++)near(p.rows[i].costs,0);
- near(p.rows[6].costs,1500);near(p.rows[20].base,405400);
+test('cloud solo anticipato: primo anno gratuito, nessun rinnovo e base ANT + cloud', () => {
+ for(const years of [1,2,5]) {
+  const config=calculator.calculate({power:400,pro:true,meter:false,cabinet:'IP21',years},catalogue);
+  const cloud=(years-1)*1500;
+  near(config.total/100,78500+cloud);near(suggestedEligible(config.rows),77000+cloud);
+  const p=project({...example,investment:config.total/100,tax:{...example.tax,eligible:suggestedEligible(config.rows)}});
+  for(const row of p.rows.slice(1)) near(row.costs,0);
+  near(p.rows[20].base,433900-cloud);near(p.tax.benefit,(77000+cloud)*.432);
+ }
+});
+test('base fiscale automatica esclude trasporto e costi ignoti, senza inventare ANT',()=>{
+ assert.equal(suggestedEligible([{key:'ant',cents:null},{key:'cloud',cents:0}]),null);
+ near(suggestedEligible([{key:'ant',cents:7700000},{key:'cloud',cents:150000},{key:'transport',cents:150000}]),78500);
+});
+test('orizzonti 5, 10 e 20: righe, saldi e beneficio entro il periodo scelto',()=>{
+ for(const horizon of [5,10,20]){
+  const p=project({...example,horizon});assert.equal(p.rows.length,horizon+1);assert.equal(p.horizon,horizon);
+  near(p.rows[horizon].base,25620*horizon-78500);
+  near(p.tax.inHorizon+p.tax.remaining,p.tax.benefit);
+ }
+ const five=project({...example,horizon:5});near(five.tax.inHorizon,29937.6);near(five.tax.remaining,3326.4);
+ const low=project({...example,horizon:5,savingPercent:1,tax:null});assert.equal(low.paybackBase,null);
 });
 test('installazione, gestione e VAN peggiorano il rendimento in modo coerente', () => {
  const base=project(example);const p=project({...example,investment:88500,maintenance:2000,discountRate:5});
@@ -50,7 +68,7 @@ test('risparmio nullo, tariffa zero o costi eccessivi: nessun falso payback', ()
  }
 });
 test('rifiuta input non finiti, negativi, coefficienti nulli e basi oltre investimento', () => {
- for(const change of [{investment:-1},{price:NaN},{savingPercent:101},{cloudYears:0},{discountRate:Infinity},{tax:{...example.tax,eligible:80000}},{tax:{...example.tax,coefficient:0}}]) assert.throws(()=>project({...example,...change}),RangeError);
+ for(const change of [{investment:-1},{price:NaN},{savingPercent:101},{horizon:7},{discountRate:Infinity},{tax:{...example.tax,eligible:80000}},{tax:{...example.tax,coefficient:0}}]) assert.throws(()=>project({...example,...change}),RangeError);
 });
 test('venti anni: 21 righe, saldo cumulato uguale alla somma esatta dei flussi', () => {
  const p=project(example);assert.equal(p.rows.length,21);
