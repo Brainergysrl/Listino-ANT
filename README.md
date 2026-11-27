@@ -9,7 +9,7 @@ Il menu propone esclusivamente i 25 tagli dei PDF, ordinati e raggruppati per li
 - Lite: 15, 22, 30, 45, 60, 75, 100, 120 kVA.
 - Industry e PRO: 150, 200, 300, 400, 500, 600, 700, 800, 1.000, 1.200, 1.500, 1.700, 2.000, 2.500, 3.000, 3.500, 4.000 kVA.
 
-Selezione iniziale e ripristino: 150 kVA, PRO spento, meter spento, IP21, un anno cloud.
+Selezione iniziale e ripristino: 400 kVA, PRO attivo (caso cliente richiesto), meter spento, IP21, un anno cloud.
 
 `catalogue.js` contiene 42 righe prodotto (8 Lite, 17 Industry, 17 PRO) e 17 tariffe di trasporto. Prezzi espressi in centesimi interi, IVA esclusa. Le quattro fonti sono tutte Rev. 1, pagina 1; nomi e impronte SHA-256 sono registrati in `sources`:
 
@@ -92,3 +92,20 @@ Precisazione sulle unità: kVA e kW non indicano rispettivamente input e output.
 Le dimensioni sono trascritte dai tre PDF originali, nello stesso ordine del listino e in centimetri (L × P × H esplicitato dal PDF PRO). Sono riferite al modello base descritto nel listino; i PDF non forniscono ingombri distinti per cabinet opzionali o meter. I valori N.D. restano `null`: Industry 3.500–4.000 kVA e PRO da 500 kVA mostrano “Dimensioni non disponibili” e “Peso non disponibile”.
 
 Il peso in kg è trascritto dalla stessa riga DIM. - PESO di ciascun PDF e compare sotto le dimensioni. I 27 pesi disponibili sono stati confrontati con le 42 righe dei tre listini; i 15 valori N.D. restano `null`.
+
+
+## Business plan su 20 anni
+
+Pulsante nel riepilogo; pannello collegato alla configurazione corrente, senza persistenza o trasmissione dei dati. Il caso iniziale è PRO 400 kVA, IP21, un anno cloud, 610.000 kWh/anno, cosphi 0,70, prezzo evitabile 0,30 €/kWh. Il taglio è fornito dal commerciale e non dedotto dal consumo annuo. `business-math.js` separa proiezioni e UI (`business.js`, `business.css`).
+
+Risparmi di partenza: Lite/Industry 10%, PRO 14%, medie ponderate dichiarate dal produttore e comunicate dal commerciale, senza verifica indipendente di dashboard, campione, pesi o normalizzazione. Modalità personalizzata disponibile; il cosphi è solo contestuale. Prezzi, consumi e prestazioni costanti per 20 anni sono ipotesi. Non si attribuisce una vita garantita di venti anni al bene. Esclusi finanziamento, IVA recuperabile, valore residuo e sostituzioni specifiche (da valutare col tecnico); costi annui modificabili. Cloud a 1.500 €/anno dopo gli anni prepagati come ipotesi modificabile, senza duplicare gli acquisti iniziali.
+
+Installazione vuota e quotazioni mancanti non sono dati zero confermati: proiezioni esplicitamente provvisorie su soli costi noti. Quando inserite, completano l’investimento. Errori numerici bloccano e svuotano i risultati; errori fiscali lasciano lo scenario operativo e sospendono quello fiscale. Voci da quotare si azzerano al cambio del loro perimetro; base fiscale automatica si riallinea al cambio linea/taglio. Il coefficiente 20% è richiesto dall’utente; il menu include 5/10/12,5/15/20/25/30% e valore personalizzato. Aliquota fiscale 24% è un’ipotesi modificabile, senza IRAP.
+
+Scenario fiscale: **Nuovo Piano Transizione 5.0 – Iperammortamento 2026**, fonte MIMIT verificata il 27/11/2026. Maggiorazione progressiva 180% fino a 2,5 M€, 100% tra 2,5–10 M€, 50% tra 10–20 M€; campo altri investimenti per gli scaglioni. La base proposta è il solo prezzo ANT; tutti i costi accessori sono esclusi da quella proposta. L’ammissibilità di ANT non è attestata: classificazione, interconnessione, perizia, procedura GSE, base agevolabile, coefficiente e capienza devono essere confermati per l’impresa. Si simulano acquisti diretti, senza leasing/cumuli. Riferimenti: [MIMIT](https://www.mimit.gov.it/it/incentivi/nuovo-piano-transizione-5-0-iperammortamento), [decreto 7 maggio 2026](https://www.mimit.gov.it/it/normativa/decreti-interministeriali/decreto-intermimisteriale-7-maggio-2026-modalita-attuative-delliperammortamento-2026), art. 102 TUIR per coefficienti dimezzati al primo esercizio.
+
+Beneficio aggiuntivo = sola maggiorazione × aliquota fiscale, distribuito al coefficiente scelto (prima quota metà, ultima limitata al residuo); primo anno di fruizione modificabile, con intera disponibilità della quota nell’esercizio ipotizzato. Il beneficio non è sottratto al costo al tempo zero. Il confronto gestionale somma risparmi operativi **prima delle imposte** e beneficio aggiuntivo: non costituisce un modello completo dei flussi fiscali d’impresa; imposte sui risparmi e deduzione ordinaria sono esplicitamente escluse. Payback alla prima fine esercizio con saldo ≥ 0; nessuna precisione mensile inventata. VAN dei medesimi flussi al tasso inserito, inizialmente 0%. Annualità 0–20, grafico, scenari illustrativi 70/100/130% della percentuale e stampa/PDF con ipotesi e righe annuali.
+
+Verifica numerica caso cliente, prima di installazione e manutenzione: investimento noto 78.500 €, energia evitata 85.400 kWh/anno, risparmio lordo 25.620 €/anno; 1.500 € di cloud dall’anno 2. Rientro operativo fine anno 4. Con ipotesi di piena ammissibilità dei soli 77.000 € di ANT, maggiorazione 180%, aliquota 24%, coefficiente 20%, decorrenza anno 1: beneficio aggiuntivo teorico 33.264 €, ripartito in sei esercizi (prima/ultima quota 3.326,40 €, quattro quote 6.652,80 €); rientro gestionale con beneficio fine anno 3. Saldi a venti anni rispettivamente 405.400 € e 438.664 €, nominali e provvisori.
+
+Test: 37 complessivi (12 nuovi per scenari, scaglioni, calendario fiscale, non duplicazione cloud, VAN, dati invalidi, nessun payback, capienza temporale e quadratura dei flussi).

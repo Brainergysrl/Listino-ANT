@@ -11,7 +11,7 @@
     for (const line of ['Lite', 'Industry']) {
       const group = document.createElement('optgroup'); group.label = `ANT ${line}`;
       catalogue.products.filter(p => p.line === line).sort((a, b) => a.power - b.power).forEach(p => {
-        group.append(new Option(`${p.power.toLocaleString('it-IT', { useGrouping: true })} kVA`, p.power, p.power === 150, p.power === 150));
+        group.append(new Option(`${p.power.toLocaleString('it-IT', { useGrouping: true })} kVA`, p.power, p.power === 400, p.power === 400));
       });
       powerInput.append(group);
     }
@@ -26,6 +26,7 @@
       $('line-note').textContent = 'Seleziona un taglio di potenza dal menu.';
       $('pro').disabled = true; $('pro').checked = false;
       $('meter').disabled = true; $('meter').checked = false;
+      document.dispatchEvent(new CustomEvent('ant:configuration', { detail: null }));
       return;
     }
     $('pricing').hidden = false; $('print').disabled = false;
@@ -82,6 +83,7 @@
       const price = result.line === 'Lite' ? null : result.product?.[option.value];
       option.textContent = `${option.value} · ${Number.isSafeInteger(price) && price >= 0 ? '+' + money(price) : 'da quotare'}`;
     });
+    document.dispatchEvent(new CustomEvent('ant:configuration', { detail: result }));
   }
   form.addEventListener('input', render);
   form.addEventListener('change', render);

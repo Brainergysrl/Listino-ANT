@@ -17,7 +17,10 @@
   <link rel="stylesheet" href="styles.css?v=ac526b7ed7d2">
   <script src="catalogue.js?v=6c5e0bcfbfb0" defer></script>
   <script src="calculator.js" defer></script>
-  <script src="app.js?v=ac6974be9629" defer></script>
+  <link rel="stylesheet" href="business.css?v=34205a373707">
+  <script src="business-math.js?v=6360dae01d6c" defer></script>
+  <script src="business.js?v=0a45f7153bf1" defer></script>
+  <script src="app.js?v=e79237da8484" defer></script>
 </head>
 <body>
   <header class="header">
@@ -34,11 +37,11 @@
       <form id="config" class="config" aria-label="Configurazione ANT">
         <section class="field-row">
           <div class="field-heading"><span class="step">01</span><div><h2>Potenza</h2><p>La potenza nominale del tuo ANT.</p></div></div>
-          <div class="field-control"><label for="power">Potenza nominale</label><select id="power" name="power" required aria-describedby="power-help"><optgroup label="ANT Lite"><option value="15">15 kVA</option><option value="22">22 kVA</option><option value="30">30 kVA</option><option value="45">45 kVA</option><option value="60">60 kVA</option><option value="75">75 kVA</option><option value="100">100 kVA</option><option value="120">120 kVA</option></optgroup><optgroup label="ANT Industry"><option value="150" selected>150 kVA</option><option value="200">200 kVA</option><option value="300">300 kVA</option><option value="400">400 kVA</option><option value="500">500 kVA</option><option value="600">600 kVA</option><option value="700">700 kVA</option><option value="800">800 kVA</option><option value="1000">1.000 kVA</option><option value="1200">1.200 kVA</option><option value="1500">1.500 kVA</option><option value="1700">1.700 kVA</option><option value="2000">2.000 kVA</option><option value="2500">2.500 kVA</option><option value="3000">3.000 kVA</option><option value="3500">3.500 kVA</option><option value="4000">4.000 kVA</option></optgroup></select><p class="help" id="power-help">25 tagli disponibili · Lite e Industry/PRO.</p></div>
+          <div class="field-control"><label for="power">Potenza nominale</label><select id="power" name="power" required aria-describedby="power-help"><optgroup label="ANT Lite"><option value="15">15 kVA</option><option value="22">22 kVA</option><option value="30">30 kVA</option><option value="45">45 kVA</option><option value="60">60 kVA</option><option value="75">75 kVA</option><option value="100">100 kVA</option><option value="120">120 kVA</option></optgroup><optgroup label="ANT Industry"><option value="150">150 kVA</option><option value="200">200 kVA</option><option value="300">300 kVA</option><option value="400" selected>400 kVA</option><option value="500">500 kVA</option><option value="600">600 kVA</option><option value="700">700 kVA</option><option value="800">800 kVA</option><option value="1000">1.000 kVA</option><option value="1200">1.200 kVA</option><option value="1500">1.500 kVA</option><option value="1700">1.700 kVA</option><option value="2000">2.000 kVA</option><option value="2500">2.500 kVA</option><option value="3000">3.000 kVA</option><option value="3500">3.500 kVA</option><option value="4000">4.000 kVA</option></optgroup></select><p class="help" id="power-help">25 tagli disponibili · Lite e Industry/PRO.</p></div>
         </section>
         <section class="field-row">
           <div class="field-heading"><span class="step">02</span><div><h2>Modello</h2><p>La linea si adatta alla potenza.</p></div></div>
-          <div class="field-control"><label class="toggle-option" for="pro"><span><strong>Versione PRO</strong><span class="option-caption">Attiva la configurazione PRO</span></span><input id="pro" name="pro" type="checkbox" role="switch" aria-describedby="pro-help"><span class="switch" aria-hidden="true"></span></label><p class="help" id="pro-help">Disponibile da 150 a 4.000 kVA.</p></div>
+          <div class="field-control"><label class="toggle-option" for="pro"><span><strong>Versione PRO</strong><span class="option-caption">Attiva la configurazione PRO</span></span><input id="pro" name="pro" type="checkbox" checked role="switch" aria-describedby="pro-help"><span class="switch" aria-hidden="true"></span></label><p class="help" id="pro-help">Disponibile da 150 a 4.000 kVA.</p></div>
         </section>
         <section class="field-row">
           <div class="field-heading"><span class="step">03</span><div><h2>Meter MID</h2><p>Il sistema di misura aggiuntivo.</p></div></div>
@@ -56,11 +59,69 @@
       </form>
       <aside class="summary" aria-labelledby="summary-heading">
         <div class="summary-top"><h2 id="summary-heading">Riepilogo</h2><span>IVA esclusa</span></div>
-        <div class="product"><div class="product-info"><h3>ANT <span id="line-name">Industry</span></h3><p id="power-summary">150 <span>kVA</span></p><small id="product-dimensions">Dimensioni: 80 × 90 × 170 cm</small><small id="product-weight">Peso: 500 kg</small></div><figure class="product-visual"><img id="product-photo" src="assets/ant-standard.png" width="519" height="863" alt="ANT Industry, foto dal listino" decoding="async"><figcaption>Foto indicativa di linea</figcaption></figure></div>
+        <div class="product"><div class="product-info"><h3>ANT <span id="line-name">PRO</span></h3><p id="power-summary">400 <span>kVA</span></p><small id="product-dimensions">Dimensioni: 90 × 120 × 190 cm</small><small id="product-weight">Peso: 1.420 kg</small></div><figure class="product-visual"><img id="product-photo" src="assets/ant-pro.png" width="557" height="929" alt="ANT PRO, foto dal listino" decoding="async"><figcaption>Foto indicativa di linea</figcaption></figure></div>
         <div id="pricing" aria-live="polite" aria-atomic="true"><div class="price-heading"><span id="total-label">Importo parziale</span><strong id="total">0,00 €</strong></div><p class="price-caption" id="line-note">Listini 2026 · Rev. 1</p><p class="price-caption" id="total-caption">Somma delle sole voci con prezzo noto.</p><dl id="breakdown"></dl><div class="quote-warning" id="quote-warning"><strong>Totale non determinabile</strong><p id="missing"></p></div></div>
+        <button id="open-business" type="button" class="print-button bp-open">Business plan · 20 anni <span aria-hidden="true">→</span></button>
         <button id="print" type="button" class="print-button">Stampa riepilogo <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg></button>
       </aside>
     </div>
+    <section class="business-plan" id="business-plan" aria-labelledby="business-title" hidden>
+      <div class="bp-heading"><div><span class="bp-eyebrow">ORIZZONTE 20 ANNI</span><h2 id="business-title" tabindex="-1">Il valore del tuo ANT.</h2><p id="bp-model"></p></div><button type="button" class="page-button" id="bp-print">Stampa / salva PDF</button></div>
+      <p class="bp-premise">Una proiezione dei risparmi e del rientro dell’investimento, basata sulle ipotesi qui sotto. Il 10% per Lite/Industry e il 14% per PRO sono medie ponderate dichiarate dal produttore, riferite alle dashboard dei clienti e comunicate dal commerciale. Sono modificabili e non costituiscono una previsione misurata per questo impianto.</p>
+      <p class="bp-status" id="bp-status" role="status"></p>
+      <div class="bp-kpis" aria-live="polite">
+        <article><span>Energia risparmiata ogni anno</span><strong id="bp-energy">—</strong><small id="bp-energy-note"></small></article>
+        <article><span>Risparmio energetico lordo annuo</span><strong id="bp-gross">—</strong><small>Prima di cloud, manutenzione e imposte.</small></article>
+        <article><span>Investimento iniziale</span><strong id="bp-investment">—</strong><small id="bp-investment-note"></small></article>
+        <article><span>Rientro con risparmi operativi</span><strong id="bp-payback-base">—</strong><small>Prima fine esercizio con saldo cumulato ≥ 0.</small></article>
+        <article><span>Rientro con beneficio fiscale</span><strong id="bp-payback-tax">—</strong><small>Risparmi operativi + beneficio aggiuntivo ipotetico.</small></article>
+        <article><span>Beneficio fiscale aggiuntivo nei 20 anni</span><strong id="bp-tax-total">—</strong><small id="bp-tax-note"></small></article>
+      </div>
+      <p class="help" id="bp-assumptions"></p>
+      <details class="bp-detail" id="bp-inputs"><summary>Modifica dati e ipotesi di calcolo</summary>
+      <form id="bp-form" novalidate>
+        <div class="bp-input-grid">
+          <fieldset><legend>01 · Consumi e risparmio</legend>
+            <label for="bp-kwh">Prelievo annuo · kWh</label><input id="bp-kwh" inputmode="decimal" value="610000" required>
+            <label for="bp-cosphi">Cosphi attuale · 0–1</label><input id="bp-cosphi" inputmode="decimal" value="0,70" required><p class="help">Dato di contesto: il cosphi non modifica la percentuale di risparmio e non determina la taglia di ANT.</p>
+            <label for="bp-price">Costo evitabile dell’energia · €/kWh</label><input id="bp-price" inputmode="decimal" value="0,30" required><p class="help">Materia energia del caso iniziale: 0,30 €/kWh. Inserire le sole componenti che diminuiscono con i kWh; IVA e costi fissi esclusi.</p>
+            <label for="bp-saving-mode">Ipotesi di risparmio</label><select id="bp-saving-mode"><option value="manufacturer">Media dichiarata dal produttore</option><option value="custom">Percentuale personalizzata</option></select>
+            <label for="bp-saving">Risparmio energetico · %</label><input id="bp-saving" inputmode="decimal" value="14" disabled required>
+          </fieldset>
+          <fieldset><legend>02 · Investimento e gestione</legend>
+            <label>Configurazione selezionata</label><p class="bp-readout" id="bp-config-cost"></p><p class="help">ANT, accessori, trasporto e anni cloud acquistati, dal riepilogo. Aggiornamento automatico.</p>
+            <div id="bp-quotes-wrap" hidden><label for="bp-quotes">Totale voci da quotare · €</label><input id="bp-quotes" inputmode="decimal" placeholder="Da definire"><p class="help" id="bp-quotes-note"></p></div>
+            <label for="bp-install">Installazione e altri costi iniziali · €</label><input id="bp-install" inputmode="decimal" placeholder="Da definire con il tecnico"><p class="help">Campo vuoto: il piano resta provvisorio sui soli costi noti. Inserire 0 soltanto se confermato.</p>
+            <label for="bp-maintenance">Manutenzione e altri costi annui · €</label><input id="bp-maintenance" inputmode="decimal" value="0" required><p class="help">Ipotesi iniziale: 0 €. Da aggiornare con il preventivo del tecnico.</p>
+            <label for="bp-cloud">Rinnovo cloud annuo dopo il periodo acquistato · €</label><input id="bp-cloud" inputmode="decimal" value="1500" required><p class="help" id="bp-cloud-note"></p>
+            <label for="bp-discount">Tasso di attualizzazione · % annuo</label><input id="bp-discount" inputmode="decimal" value="0" required><p class="help">0% iniziale: valori non attualizzati. Il VAN usa il tasso scelto.</p>
+          </fieldset>
+          <fieldset><legend>03 · Iperammortamento 2026</legend>
+            <label class="bp-check"><input id="bp-tax-enabled" type="checkbox" checked> Includi il beneficio fiscale ipotetico</label>
+            <p class="help">Simulazione per acquisto diretto di un bene materiale. Ammissibilità di ANT, interconnessione, perizia, procedura GSE e capienza fiscale da verificare per il cliente.</p>
+            <div id="bp-tax-fields">
+              <label for="bp-eligible">Costo ipotizzato agevolabile · €</label><input id="bp-eligible" inputmode="decimal" required><button type="button" id="bp-eligible-reset" class="text-button">Usa il solo prezzo ANT</button><p class="help">Proposta iniziale: solo ANT. Accessori, cloud, trasporto, installazione e consulenze esclusi da questa base automatica. Confermare il perimetro con il consulente.</p>
+              <label for="bp-prior">Altri investimenti della stessa annualità · €</label><input id="bp-prior" inputmode="decimal" value="0" required><p class="help">Consente di collocare il costo negli scaglioni 180% / 100% / 50%, entro 20 milioni di euro complessivi.</p>
+              <label for="bp-tax-rate">Aliquota fiscale sul reddito · %</label><input id="bp-tax-rate" inputmode="decimal" value="24" required><p class="help">24% è un’ipotesi IRES modificabile; nessuna IRAP aggiunta. Richiede imponibile sufficiente.</p>
+              <label for="bp-coefficient">Coefficiente di ammortamento · % annuo</label><select id="bp-coefficient"><option value="5">5%</option><option value="10">10%</option><option value="12.5">12,5%</option><option value="15">15%</option><option value="20" selected>20%</option><option value="25">25%</option><option value="30">30%</option><option value="custom">Altro coefficiente</option></select>
+              <div id="bp-custom-coefficient-wrap" hidden><label for="bp-custom-coefficient">Coefficiente personalizzato · %</label><input id="bp-custom-coefficient" inputmode="decimal" placeholder="Es. 7,5"></div><p class="help">20% preimpostato su richiesta: è un’ipotesi da confermare per il settore e il bene. Prima quota al 50% del coefficiente, saldo finale limitato al residuo.</p>
+              <label for="bp-tax-start">Primo anno di fruizione nel piano</label><select id="bp-tax-start"><option value="1">Anno 1</option><option value="2">Anno 2</option><option value="3">Anno 3</option><option value="4">Anno 4</option><option value="5">Anno 5</option></select><p class="help">Anno 1 è un’ipotesi di decorrenza. Aggiornare in base a completamento, entrata in funzione e verifiche GSE; i flussi sono attribuiti a fine esercizio.</p>
+            </div>
+          </fieldset>
+        </div>
+      </form>
+      </details>
+      <div id="bp-results" hidden>
+        <p class="bp-basis">Confronto gestionale semplificato: risparmi operativi prima delle imposte sul reddito, con beneficio fiscale aggiuntivo separato. Ammortamento ordinario, imposte sui risparmi, finanziamenti e valore residuo esclusi. Il beneficio fiscale non è incassato all’acquisto.</p>
+        <section class="bp-chart-section" aria-labelledby="bp-chart-title"><h3 id="bp-chart-title">Saldo cumulato dell’investimento</h3><p class="help">Anno 0: acquisto. Anni 1–20: risparmi al netto dei costi di gestione, con e senza beneficio fiscale.</p><div class="bp-legend"><span class="bp-base-legend">Risparmi operativi</span><span class="bp-tax-legend" id="bp-tax-legend">Con iperammortamento ipotetico</span></div><svg id="bp-chart" viewBox="0 0 960 360" role="img" aria-labelledby="bp-svg-title bp-svg-desc"><title id="bp-svg-title">Proiezione del saldo cumulato su venti anni</title><desc id="bp-svg-desc"></desc><g id="bp-chart-content"></g></svg></section>
+        <div class="bp-totals"><p>Saldo a 20 anni · solo risparmi <strong id="bp-balance-base"></strong></p><p>Saldo a 20 anni · con incentivo <strong id="bp-balance-tax"></strong></p><p>VAN · solo risparmi <strong id="bp-npv-base"></strong></p><p>VAN · con incentivo <strong id="bp-npv-tax"></strong></p></div>
+        <details class="bp-detail"><summary>Prospetto annuale completo · 20 anni</summary><div class="bp-table-wrap" tabindex="0" role="region" aria-label="Flussi annuali, scorrimento orizzontale"><table class="bp-table"><thead><tr><th scope="col">Anno</th><th scope="col">kWh evitati</th><th scope="col">Risparmio lordo</th><th scope="col">Gestione</th><th scope="col">Flusso operativo</th><th scope="col">Beneficio fiscale</th><th scope="col">Saldo operativo</th><th scope="col">Saldo con incentivo</th></tr></thead><tbody id="bp-rows"></tbody></table></div></details>
+        <details class="bp-detail"><summary>Sensibilità alla percentuale di risparmio</summary><p class="help">Tre ipotesi illustrative: 70%, 100% e 130% della percentuale selezionata, limitata al 100%. Non sono intervalli statistici né garanzie.</p><div class="bp-table-wrap"><table class="bp-table"><thead><tr><th scope="col">Scenario</th><th scope="col">Risparmio</th><th scope="col">kWh/anno</th><th scope="col">€/anno lordi</th><th scope="col">Rientro operativo</th><th scope="col">Con incentivo</th></tr></thead><tbody id="bp-sensitivity"></tbody></table></div></details>
+      </div>
+      <details class="bp-detail" open><summary>Ipotesi, metodo e riferimenti</summary><div class="bp-method"><p>Consumi, prezzo dell’energia e percentuale di risparmio restano costanti per 20 anni. La durata è un orizzonte di simulazione: disponibilità del dispositivo, sostituzioni e continuità delle prestazioni devono essere valutate con il tecnico. I costi annui aggiuntivi sono inseribili nel campo manutenzione; il cloud acquistato è già compreso nell’investimento e il rinnovo decorre solo dopo gli anni pagati.</p><p>Energia evitata = prelievo annuo × risparmio %. Valore annuo = energia evitata × costo evitabile. Il cosphi è registrato come contesto e non incrementa il 10%/14%. I dati dichiarati dal produttore sono stati comunicati dal commerciale: campione, pesi, periodo e metodo di normalizzazione delle dashboard non sono stati verificati in questa app.</p><p>Il nuovo iperammortamento 2026 prevede maggiorazioni fiscali del 180% fino a 2,5 milioni, del 100% tra 2,5 e 10 milioni e del 50% tra 10 e 20 milioni. Il beneficio aggiuntivo stimato è la maggiorazione × aliquota fiscale e viene ripartito con il coefficiente scelto, dimezzato nella prima quota. Si assume piena fruizione delle quote nei periodi indicati; il beneficio eventualmente oltre 20 anni è mostrato separatamente. Il calcolo riguarda il solo incentivo aggiuntivo, con esclusione della deduzione ordinaria.</p><p>La simulazione non certifica l’ammissibilità del bene né il diritto all’agevolazione. Il consulente verifica classificazione negli allegati, interconnessione, requisiti documentali, costo fiscalmente riconosciuto e calendario di fruizione. Il modello riguarda acquisti diretti, senza leasing o cumulo con altri incentivi. Importi IVA esclusa, ipotizzando IVA integralmente recuperabile. I risultati sui costi noti restano provvisori finché installazione e voci da quotare sono da definire.</p><p>Riferimenti verificati il 27/11/2026: <a href="https://www.mimit.gov.it/it/incentivi/nuovo-piano-transizione-5-0-iperammortamento" target="_blank" rel="noopener noreferrer">MIMIT · Nuovo Piano Transizione 5.0 – Iperammortamento</a>; <a href="https://www.mimit.gov.it/it/normativa/decreti-interministeriali/decreto-intermimisteriale-7-maggio-2026-modalita-attuative-delliperammortamento-2026" target="_blank" rel="noopener noreferrer">decreto attuativo 7 maggio 2026</a>. Coefficienti fiscali: art. 102 TUIR e D.M. 31 dicembre 1988, da applicare al settore e al bene specifici.</p></div></details>
+      <p class="help">Nessun dato viene salvato. Usa “Stampa / salva PDF” per conservare il piano con le ipotesi inserite.</p>
+    </section>
+
     <footer class="footer"><span>ANT · Configuratore 2026</span><span id="footer-status">Listini 2026 Rev. 1 · importi IVA esclusa</span></footer>
   </main>
   <noscript><p class="noscript">Abilita JavaScript per utilizzare il configuratore.</p></noscript>
