@@ -18,12 +18,13 @@
     function wrap(v,top,size=10,color=grey) {let t=top; for(const para of clean(v).split('\n')) {let row='';for(const word of para.split(/\s+/)){const next=row?row+' '+word:word;if(regular.widthOfTextAtSize(next,size)>R-L && row){text(row,L,t,size,color);t+=size*1.5;row=word;}else row=next;}if(row){text(row,L,t,size,color);t+=size*1.5;}}return t;}
     function image(img,x,top,w,h){const scale=Math.min(w/img.width,h/img.height);page.drawImage(img,{x,y:H-top-img.height*scale,width:img.width*scale,height:img.height*scale});}
     function next(title){page=doc.addPage([W,H]);image(ant,L,24,110,58);image(brain,R-66,18,66,66);line(L,96,R,96);text('RIFERIMENTI TECNICI / ANT',L,109,9,blue,bold);y=134;if(input.client)y=wrap(input.client,y,13,ink)+7;text(title,L,y,20,ink,bold);y+=40;}
-    function section(title,body){text(title,L,y,12,blue,bold);y=wrap(body,y+23,10)+17;if(y>777)throw new Error('Pagina tecnica troppo lunga');}
+    function section(title,body,compact=false){text(title,L,y,compact?10.5:12,blue,bold);y=wrap(body,y+(compact?18:23),compact?9:10)+(compact?10:17);if(y>777)throw new Error('Pagina tecnica troppo lunga');}
     next('Fenomeni di power quality');
     for(let i=0;i<3;i++) section(`${i+1}. ${content.phenomena[i][0]}`, `${content.phenomena[i][1]}\nIntervento ANT. ${content.interventions[i]}`);
     next('Power quality e sistema ANT');
-    for(let i=3;i<6;i++) section(`${i+1}. ${content.phenomena[i][0]}`, `${content.phenomena[i][1]}\nIntervento ANT. ${content.interventions[i]}`);
-    section(...content.definition);
+    for(let i=3;i<6;i++) section(`${i+1}. ${content.phenomena[i][0]}`, `${content.phenomena[i][1]}\nIntervento ANT. ${content.interventions[i]}`,true);
+    section(...content.definition,true);
+    for(const [title,body] of content.definitionDetails) section(title,body,true);
     next('Cosphi e perdite resistive');
     const f=input.factor,inc=f===0?null:(1/f**2-1)*100,n=v=>new Intl.NumberFormat('it-IT',{maximumFractionDigits:2}).format(v);
     section('Il valore di bolletta',`Cosphi ${n(f)}: ${inc===null?'aumento non finito nel modello':`aumento teorico delle perdite resistive +${n(inc)}% rispetto a cosphi 1`}. Il calcolo confronta le perdite nei conduttori a pari potenza utile, tensione, resistenza e durata. La percentuale riguarda queste perdite; il risparmio sul prelievo totale richiede anche la loro incidenza iniziale.`);

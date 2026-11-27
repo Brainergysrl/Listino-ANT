@@ -36,6 +36,16 @@
   ],
   "definition": [
     "Cos’è ANT",
-    "ANT è un sistema integrato di efficientamento elettrico installato al punto di prelievo, che riunisce monitoraggio dei carichi, gestione della tensione, trattamento dei disturbi e miglioramento del fattore di potenza. Le funzioni disponibili dipendono da linea, taglio e revisione. La scelta della configurazione richiede una valutazione tecnica dell’impianto; il risparmio effettivo va verificato con misure prima e dopo, confrontando condizioni d’uso equivalenti."
+    "ANT è un sistema di controllo power quality all in one integrato e installato al punto di prelievo, con monitoraggio dei carichi, gestione della tensione e filtraggio dei disturbi. Integra filtri MLC e protezioni dalle sovratensioni, oltre a Soft Start e Soft Bypass per inserimento e disinserimento graduali."
+  ],
+  "definitionDetails": [
+    [
+      "Cosa aggiunge la linea PRO",
+      "La linea PRO prevede un rifasamento multistadio automatico e dinamico (4–8 stadi), un reattore trifase dedicato al trattamento delle armoniche, una gestione migliorata di tensione e microinterruzioni e il misuratore MID incluso."
+    ],
+    [
+      "Dal principio al risultato misurabile",
+      "ANT mira a ridurre le componenti di corrente e i disturbi, migliorando le condizioni di alimentazione."
+    ]
   ]
 };if(typeof module!=="undefined"&&module.exports)module.exports=content;else root.ANTTechnicalContent=content;})(typeof globalThis!=="undefined"?globalThis:this);
