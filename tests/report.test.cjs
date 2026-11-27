@@ -16,11 +16,11 @@ test('PDF con agevolazione e prezzo variabile su cinque anni',async()=>{
  c.report={...input,client:'Cliente dimostrativo srl',date:'27/11/2026',line:'PRO',power:400,cabinet:'IP21',cloudYears:5,dimensions:[90,120,190],weight:1420,rows:[{label:'ANT PRO 400 kVA',euros:77000},{label:'Trasporto',euros:1500},{label:'Cloud 5 anni',euros:6000}]};
  const pdf=await PDFDocument.load(await create(c));assert.equal(pdf.getPageCount(),4);assert.ok(c.model.tax.remaining>0);
 });
-test('Allegato tecnico: quattro pagine e valore FP nullo esplicito',async()=>{
+test('Allegato tecnico: cinque pagine e valore FP nullo esplicito',async()=>{
  const report=require('../technical-report.js');
  for(const factor of [.7,0,1]) {
   const bytes=await report.create({client:'Cliente dimostrativo srl',factor,date:'28/11/2026'});
-  const pdf=await PDFDocument.load(bytes);assert.equal(pdf.getPageCount(),4);assert.match(pdf.getTitle(),/Riferimenti tecnici/);
+  const pdf=await PDFDocument.load(bytes);assert.equal(pdf.getPageCount(),5);assert.match(pdf.getTitle(),/Riferimenti tecnici/);
  }
  await assert.rejects(report.create({factor:NaN}));
 });
@@ -29,6 +29,6 @@ test('PDF unico: allegato opzionale dopo il piano, senza modificare lo scenario'
  const c=M.compareProjects(input,.7,'PRO');
  c.report={...input,client:'Cliente dimostrativo',date:'28/11/2026',line:'PRO',power:400,cabinet:'IP21',cloudYears:1,rows:[{label:'Configurazione',euros:78500}],includeTechnical:true};
  const original=JSON.stringify(c.model);
- const pdf=await PDFDocument.load(await create(c));assert.equal(pdf.getPageCount(),8);assert.match(pdf.getTitle(),/Business plan/);assert.equal(JSON.stringify(c.model),original);
+ const pdf=await PDFDocument.load(await create(c));assert.equal(pdf.getPageCount(),9);assert.match(pdf.getTitle(),/Business plan/);assert.equal(JSON.stringify(c.model),original);
  c.report.includeTechnical=false;assert.equal((await PDFDocument.load(await create(c))).getPageCount(),4);
 });
