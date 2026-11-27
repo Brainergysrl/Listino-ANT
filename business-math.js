@@ -51,13 +51,30 @@
     }
     return { horizon: p.horizon, energy, gross, rows, tax, paybackBase, paybackTax: tax ? paybackTax : null, npvBase, npvTax: tax ? npvTax : null };
   }
+  function estimateSaving(factor) {
+    if (!finite(factor, Number.MIN_VALUE, 1)) throw new RangeError('FP di bolletta non valido: deve essere maggiore di zero e non superiore a uno');
+    const lossShare = 0.20, target = 0.99;
+    // Forma stabile di 1 - (0,8 + 0,2/target²) / (0,8 + 0,2/factor²).
+    // Se FP è già >= obiettivo, nessun risparmio è attribuito a questo modello.
+    return Math.max(0, 100 * lossShare * (1 - (factor / target) ** 2) / (lossShare + (1 - lossShare) * factor ** 2));
+  }
+  function compareProjects(input, factor, line) {
+    if (!['Lite', 'Industry', 'PRO'].includes(line)) throw new RangeError('Linea non valida');
+    const savingPercent = estimateSaving(factor);
+    const referencePercent = line === 'PRO' ? 14 : 10;
+    return {
+      savingPercent, referencePercent, factor, target: 0.99, lossShare: 0.20,
+      model: project({ ...input, savingPercent }),
+      reference: project({ ...input, savingPercent: referencePercent })
+    };
+  }
   function suggestedEligible(rows) {
     const ant = rows.find(row => row.key === 'ant')?.cents;
     const cloud = rows.find(row => row.key === 'cloud')?.cents;
     if (!Number.isSafeInteger(ant) || ant < 0 || !Number.isSafeInteger(cloud) || cloud < 0) return null;
     return (ant + cloud) / 100;
   }
-  const api = { suggestedEligible, parseDecimal, extraDeduction, taxSchedule, project };
+  const api = { estimateSaving, compareProjects, suggestedEligible, parseDecimal, extraDeduction, taxSchedule, project };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ANTBusinessMath = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

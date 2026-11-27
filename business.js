@@ -20,20 +20,18 @@
     for (const id of ['bp-energy', 'bp-gross', 'bp-investment', 'bp-payback-base', 'bp-payback-tax', 'bp-tax-total']) $(id).textContent = '—';
     for (const id of ['bp-energy-note', 'bp-investment-note', 'bp-tax-note']) $(id).textContent = '';
     $('bp-results').hidden = true;
+    $('bp-model-highlight').hidden = true;
     $('bp-kpis').hidden = true;
     $('bp-print').disabled = true;
     lastPlan = null;
     $('bp-assumptions').textContent = '';
-    $('bp-rows').replaceChildren(); $('bp-sensitivity').replaceChildren(); $('bp-chart-content').replaceChildren();
+    $('bp-rows').replaceChildren(); $('bp-reference-rows').replaceChildren(); $('bp-comparison-rows').replaceChildren(); $('bp-sensitivity').replaceChildren(); $('bp-chart-content').replaceChildren();
   }
   function setStatus(text, complete = false) {
     $('bp-status').textContent = text;
     $('bp-status').classList.toggle('complete', complete);
   }
   function syncFields() {
-    const manufacturer = $('bp-saving-mode').value === 'manufacturer';
-    $('bp-saving').disabled = manufacturer;
-    if (manufacturer && selected) $('bp-saving').value = selected.pro ? '14' : '10';
     $('bp-tax-fields').hidden = !$('bp-tax-enabled').checked;
     $('bp-custom-coefficient-wrap').hidden = $('bp-coefficient').value !== 'custom';
   }
@@ -48,12 +46,8 @@
     if (!selected) { setStatus('Seleziona una configurazione valida per elaborare il piano.'); return; }
     const errors = [], taxErrors = [];
     const consumption = number('bp-kwh', errors, 'prelievo annuo', 0);
-    number('bp-cosphi', errors, 'cosphi (0–1)', 0, 1);
+    const factor = number('bp-cosphi', errors, 'FP/cosphi (maggiore di 0, fino a 1)', Number.MIN_VALUE, 1);
     const price = number('bp-price', errors, 'costo energia');
-    const manufacturer = $('bp-saving-mode').value === 'manufacturer';
-    $('bp-saving').disabled = manufacturer;
-    if (manufacturer) $('bp-saving').value = selected.pro ? '14' : '10';
-    const savingPercent = number('bp-saving', errors, 'risparmio (0–100%)', 0, 100);
     const install = number('bp-install', errors, 'installazione', 0, 1e12, true);
     const hasMissing = selected.missing.length > 0;
     const quotes = hasMissing ? number('bp-quotes', errors, 'voci da quotare', 0, 1e12, true) : 0;
@@ -61,9 +55,7 @@
     const horizon = Number($('bp-horizon').value);
     const discountRate = number('bp-discount', errors, 'tasso di attualizzazione (0–100%)', 0, 100);
     const taxOn = $('bp-tax-enabled').checked;
-    $('bp-tax-fields').hidden = !taxOn;
-    const customCoefficient = $('bp-coefficient').value === 'custom';
-    $('bp-custom-coefficient-wrap').hidden = !customCoefficient;
+    syncFields();
     if (errors.length) { setStatus(`Correggi o completa: ${errors.join(', ')}. Usa numeri senza separatori delle migliaia, con virgola o punto decimale.`); return; }
     const partial = [];
     if (install === null) partial.push('installazione da definire');
@@ -74,61 +66,96 @@
       const eligible = number('bp-eligible', taxErrors, 'costo agevolabile', 0, investment);
       const prior = number('bp-prior', taxErrors, 'altri investimenti');
       const taxRate = number('bp-tax-rate', taxErrors, 'aliquota fiscale (0–100%)', 0, 100);
-      const coefficient = customCoefficient ? number('bp-custom-coefficient', taxErrors, 'coefficiente (maggiore di 0, massimo 100%)', 0.01, 100) : Number($('bp-coefficient').value);
-      if (!taxErrors.length) tax = { eligible, prior, taxRate, coefficient, startYear: Number($('bp-tax-start').value) };
+      const coefficient = $('bp-coefficient').value === 'custom' ? number('bp-custom-coefficient', taxErrors, 'coefficiente (maggiore di 0, massimo 100%)', 0.01, 100) : Number($('bp-coefficient').value);
+      if (taxErrors.length) { setStatus(`Completa le ipotesi fiscali: ${taxErrors.join(', ')}. La base agevolabile deve essere entro l’investimento. Puoi anche escludere l’iperammortamento.`); return; }
+      tax = { eligible, prior, taxRate, coefficient, startYear: Number($('bp-tax-start').value) };
     }
-    const input = { investment, consumption, price, savingPercent, maintenance, discountRate, horizon, tax };
-    const plan = M.project(input);
-    lastPlan = plan;
-    $('bp-horizon-heading').textContent = `ORIZZONTE ${horizon} ANNI`;
+    const input = { investment, consumption, price, maintenance, discountRate, horizon, tax };
+    const comparison = M.compareProjects(input, factor, selected.line);
+    const plan = comparison.model, reference = comparison.reference, savingPercent = comparison.savingPercent;
+    lastPlan = comparison;
+    $('bp-horizon-heading').textContent = `ORIZZONTE ${horizon} ANNI · STIMA DA FP`;
     $('bp-tax-period').textContent = `Beneficio fiscale aggiuntivo nei ${horizon} anni`;
-    $('bp-balance-base-label').textContent = `Saldo a ${horizon} anni · solo risparmi`;
-    $('bp-balance-tax-label').textContent = `Saldo a ${horizon} anni · con incentivo`;
-    $('bp-table-heading').textContent = `Prospetto annuale completo · ${horizon} anni`;
-    $('bp-chart-note').textContent = `Anno 0: acquisto. Anni 1–${horizon}: risparmi al netto dei costi di gestione, con e senza beneficio fiscale.`;
-    $('bp-svg-title').textContent = `Proiezione del saldo cumulato su ${horizon} anni`;
-    $('bp-assumptions').textContent = `Ipotesi: ${num(consumption)} kWh/anno · cosphi ${$('bp-cosphi').value} · ${num(price)} €/kWh · risparmio ${num(savingPercent)}%${tax ? ` · aliquota fiscale ${num(tax.taxRate)}% · coefficiente ${num(tax.coefficient)}% · beneficio dall’anno ${tax.startYear}` : ''}.`;
+    $('bp-balance-base-label').textContent = `Stima FP · saldo a ${horizon} anni · solo risparmi`;
+    $('bp-balance-tax-label').textContent = `Stima FP · saldo a ${horizon} anni · con incentivo`;
+    $('bp-table-heading').textContent = `Prospetto annuale · stima da FP · ${horizon} anni`;
+    $('bp-reference-table-heading').textContent = `Prospetto annuale di confronto · media ${num(comparison.referencePercent)}% · ${horizon} anni`;
+    $('bp-chart-note').textContent = `Saldo cumulato anno 0–${horizon}: stima da FP in evidenza e riferimento produttore tratteggiato. ${tax ? 'Entrambe le curve includono il beneficio fiscale ipotetico selezionato.' : 'Entrambe le curve includono soltanto i risparmi operativi; nessuna agevolazione fiscale.'}`;
+    $('bp-svg-title').textContent = `Confronto dei saldi cumulati su ${horizon} anni`;
+    $('bp-model-percent').textContent = `${num(savingPercent)}%`;
+    $('bp-model-description').textContent = `FP/cosphi ${num(factor)} → obiettivo 0,99 · perdite ipotizzate 20% a FP = 1. Stima teorica sul consumo totale, da verificare con monitoraggio.${factor >= .99 ? ' Il FP è già all’obiettivo o superiore: il modello attribuisce risparmio zero.' : ''}`;
+    $('bp-reference-percent').textContent = `${num(comparison.referencePercent)}%`;
+    $('bp-reference-label').textContent = `ANT ${selected.line} · media produttore`;
+    $('bp-reference-column').textContent = `Media ${num(comparison.referencePercent)}% · confronto`;
+    $('bp-assumptions').textContent = `Ipotesi: ${num(consumption)} kWh/anno · FP/cosphi ${num(factor)} · ${num(price)} €/kWh · stima FP ${num(savingPercent)}% · riferimento ${num(comparison.referencePercent)}%${tax ? ` · aliquota fiscale ${num(tax.taxRate)}% · coefficiente ${num(tax.coefficient)}% · beneficio dall’anno ${tax.startYear}` : ' · iperammortamento escluso'}.`;
     $('bp-energy').textContent = `${num(plan.energy)} kWh`;
-    $('bp-energy-note').textContent = `${num(savingPercent)}% di ${num(consumption)} kWh/anno · ${manufacturer ? 'media dichiarata' : 'ipotesi personalizzata'}.`;
+    $('bp-energy-note').textContent = `Stima da FP: ${num(savingPercent)}% di ${num(consumption)} kWh/anno.`;
     $('bp-gross').textContent = eur(plan.gross);
     $('bp-investment').textContent = eur(investment);
     $('bp-investment-note').textContent = partial.length ? 'Provvisorio: solo costi noti, voci mancanti escluse.' : 'Configurazione + costi iniziali inseriti. IVA esclusa.';
     $('bp-payback-base').textContent = yearText(plan.paybackBase);
-    $('bp-payback-tax').textContent = tax ? yearText(plan.paybackTax) : taxOn ? 'Da completare' : 'Non simulato';
-    $('bp-tax-total').textContent = tax ? eur(plan.tax.inHorizon) : taxOn ? 'Da completare' : 'Non simulato';
-    $('bp-tax-note').textContent = tax ? `Maggiorazione deducibile: ${eur(plan.tax.deduction)}. Beneficio totale teorico: ${eur(plan.tax.benefit)}.${plan.tax.remaining > 0.01 ? ` Oltre l’orizzonte: ${eur(plan.tax.remaining)}.` : ''}` : 'Attiva e completa le ipotesi fiscali per confrontare i due scenari.';
-    let message = partial.length ? `Piano provvisorio sui costi noti: ${partial.join('; ')}. Rientro e saldi dovranno essere aggiornati con le quotazioni.` : 'Piano calcolato con i costi inseriti e le ipotesi dichiarate.';
-    if (taxErrors.length) message += ` Scenario fiscale da completare: ${taxErrors.join(', ')}; la base agevolabile deve essere entro l’investimento.`;
-    if (tax) message += ' Beneficio fiscale ipotetico, subordinato ad ammissibilità e piena capienza fiscale.';
-    setStatus(message, !partial.length && !taxErrors.length);
+    $('bp-payback-tax').textContent = tax ? yearText(plan.paybackTax) : 'Escluso';
+    $('bp-tax-total').textContent = tax ? eur(plan.tax.inHorizon) : 'Escluso';
+    $('bp-tax-note').textContent = tax ? `Maggiorazione deducibile: ${eur(plan.tax.deduction)}. Beneficio totale teorico: ${eur(plan.tax.benefit)}.${plan.tax.remaining > 0.01 ? ` Oltre l’orizzonte: ${eur(plan.tax.remaining)}.` : ''}` : '';
+    let message = partial.length ? `Piani provvisori sui costi noti: ${partial.join('; ')}. Rientro e saldi dovranno essere aggiornati con le quotazioni.` : 'Entrambi i piani sono calcolati con gli stessi costi e le ipotesi dichiarate.';
+    message += tax ? ' Beneficio fiscale ipotetico selezionato, subordinato ad ammissibilità e piena capienza.' : ' Iperammortamento escluso da entrambi i piani.';
+    setStatus(message, !partial.length);
+    $('bp-basis').textContent = `Confronto gestionale semplificato: risparmi operativi prima delle imposte sul reddito.${tax ? ' Il beneficio fiscale aggiuntivo è incluso soltanto dove indicato e ripartito negli esercizi; non è incassato all’acquisto.' : ''} Ammortamento ordinario, imposte sui risparmi, finanziamenti e valore residuo esclusi. La stima da FP è un risultato del modello; il riferimento è la media dichiarata dal produttore.`;
     $('bp-balance-base').textContent = eur(plan.rows[horizon].base);
-    $('bp-balance-tax').textContent = tax ? eur(plan.rows[horizon].withTax) : 'Non simulato';
+    $('bp-balance-tax').textContent = tax ? eur(plan.rows[horizon].withTax) : '';
     $('bp-npv-base').textContent = `${eur(plan.npvBase)} · tasso ${num(discountRate)}%`;
-    $('bp-npv-tax').textContent = tax ? `${eur(plan.npvTax)} · tasso ${num(discountRate)}%` : 'Non simulato';
-    for (const row of plan.rows) {
-      const tr = document.createElement('tr');
-      const values = [row.year, num(row.energy), eur(row.gross), eur(row.costs), eur(row.net), tax ? eur(row.tax) : '—', eur(row.base), tax ? eur(row.withTax) : '—'];
-      values.forEach(value => { const td = document.createElement('td'); td.textContent = value; tr.append(td); });
-      $('bp-rows').append(tr);
+    $('bp-npv-tax').textContent = tax ? `${eur(plan.npvTax)} · tasso ${num(discountRate)}%` : '';
+    function ledger(destination, scenario) {
+      for (const row of scenario.rows) {
+        const tr = document.createElement('tr');
+        const values = [row.year, num(row.energy), eur(row.gross), eur(row.costs), eur(row.net), tax ? eur(row.tax) : '—', eur(row.base), tax ? eur(row.withTax) : '—'];
+        values.forEach((value, i) => { const td = document.createElement('td'); td.textContent = value; if (i === 5 || i === 7) td.setAttribute('data-tax-only', ''); tr.append(td); });
+        $(destination).append(tr);
+      }
     }
-    for (const [label, scale] of [['Ridotto', .7], ['Selezionato', 1], ['Elevato', 1.3]]) {
+    ledger('bp-rows', plan); ledger('bp-reference-rows', reference);
+    const indicators = [
+      ['Risparmio energetico', `${num(savingPercent)}%`, `${num(comparison.referencePercent)}%`],
+      ['Energia evitata ogni anno', `${num(plan.energy)} kWh`, `${num(reference.energy)} kWh`],
+      ['Valore energetico lordo annuo', eur(plan.gross), eur(reference.gross)],
+      ['Risparmio operativo annuo', eur(plan.rows[1].net), eur(reference.rows[1].net)],
+      ['Rientro operativo', yearText(plan.paybackBase), yearText(reference.paybackBase)],
+      [`Saldo operativo a ${horizon} anni`, eur(plan.rows[horizon].base), eur(reference.rows[horizon].base)],
+      ['VAN operativo', eur(plan.npvBase), eur(reference.npvBase)]
+    ];
+    if (tax) indicators.push(
+      ['Rientro con beneficio fiscale', yearText(plan.paybackTax), yearText(reference.paybackTax)],
+      [`Saldo con beneficio a ${horizon} anni`, eur(plan.rows[horizon].withTax), eur(reference.rows[horizon].withTax)],
+      ['VAN con beneficio fiscale', eur(plan.npvTax), eur(reference.npvTax)]
+    );
+    for (const values of indicators) {
+      const tr = document.createElement('tr');
+      values.forEach((value, i) => { const cell = document.createElement(i ? 'td' : 'th'); if (!i) cell.scope = 'row'; if (i === 1) cell.className = 'bp-primary-column'; cell.textContent = value; tr.append(cell); });
+      $('bp-comparison-rows').append(tr);
+    }
+    for (const [label, scale] of [['Ridotto', .7], ['Stima FP', 1], ['Elevato', 1.3]]) {
       const rate = Math.min(100, savingPercent * scale), scenario = M.project({ ...input, savingPercent: rate });
       const tr = document.createElement('tr');
-      [label, `${num(rate)}%`, num(scenario.energy), eur(scenario.gross), yearText(scenario.paybackBase), tax ? yearText(scenario.paybackTax) : '—'].forEach(value => { const td = document.createElement('td'); td.textContent = value; tr.append(td); });
+      [label, `${num(rate)}%`, num(scenario.energy), eur(scenario.gross), yearText(scenario.paybackBase), tax ? yearText(scenario.paybackTax) : '—'].forEach((value, i) => { const td = document.createElement('td'); td.textContent = value; if (i === 5) td.setAttribute('data-tax-only', ''); tr.append(td); });
       $('bp-sensitivity').append(tr);
     }
+    panel.querySelectorAll('[data-tax-only]').forEach(node => { node.hidden = !tax; });
+    $('bp-model-highlight').hidden = false;
+    $('bp-kpis').classList.toggle('has-tax', Boolean(tax));
     $('bp-kpis').hidden = false;
     $('bp-print').disabled = false;
     $('bp-results').hidden = false;
-    drawChart(plan);
+    drawChart(comparison);
     return true;
   }
-  function drawChart(plan) {
+  function drawChart(comparison) {
+    const plan = comparison.model, reference = comparison.reference;
+    const key = plan.tax ? 'withTax' : 'base';
     const svg = $('bp-chart');
     const width = Math.max(280, svg.getBoundingClientRect().width || 960), height = width < 500 ? 300 : 360;
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     const left = 68, right = width - 14, top = 20, bottom = height - 42;
-    const values = plan.rows.flatMap(row => plan.tax ? [row.base, row.withTax] : [row.base]);
+    const values = [...plan.rows.map(row => row[key]), ...reference.rows.map(row => row[key])];
     let low = Math.min(0, ...values), high = Math.max(0, ...values);
     if (high === low) high = low + 1;
     const padding = (high - low) * .08; low -= padding; high += padding;
@@ -149,14 +176,15 @@
     add('line', { x1: left, x2: right, y1: y(0), y2: y(0), stroke: '#87939a', 'stroke-dasharray': '4 4' });
     for (const year of (plan.horizon === 5 ? [0, 1, 2, 3, 4, 5] : plan.horizon === 10 ? [0, 2, 4, 6, 8, 10] : [0, 5, 10, 15, 20])) add('text', { ...textAttrs, x: x(year), y: bottom + 20, 'text-anchor': 'middle' }, String(year));
     add('text', { ...textAttrs, x: (left + right) / 2, y: height - 5, 'text-anchor': 'middle' }, 'Anni');
-    for (const [key, color] of plan.tax ? [['base', '#0078ce'], ['withTax', '#008b73']] : [['base', '#0078ce']]) {
-      const d = plan.rows.map((row, i) => `${i ? 'L' : 'M'}${x(row.year)},${y(row[key])}`).join(' ');
-      add('path', { d, fill: 'none', stroke: color, 'stroke-width': 2.5, 'data-series': key });
-      const payback = key === 'base' ? plan.paybackBase : plan.paybackTax;
-      if (payback !== null) add('circle', { cx: x(payback), cy: y(plan.rows[payback][key]), r: 4, fill: color });
+    for (const [scenario, color, series, dash] of [[reference, '#89959f', 'reference', '6 5'], [plan, '#0078ce', 'model', '']]) {
+      const d = scenario.rows.map((row, i) => `${i ? 'L' : 'M'}${x(row.year)},${y(row[key])}`).join(' ');
+      add('path', { d, fill: 'none', stroke: color, 'stroke-width': series === 'model' ? 3.5 : 2, 'stroke-dasharray': dash, 'data-series': series });
+      const payback = plan.tax ? scenario.paybackTax : scenario.paybackBase;
+      if (payback !== null) add('circle', { cx: x(payback), cy: y(scenario.rows[payback][key]), r: series === 'model' ? 4 : 3, fill: color });
     }
-    $('bp-tax-legend').hidden = !plan.tax;
-    $('bp-svg-desc').textContent = `Saldo iniziale ${eur(plan.rows[0].base)}. Saldo operativo al termine di ${plan.horizon} anni ${eur(plan.rows[plan.horizon].base)}.${plan.tax ? ` Con incentivo ipotetico ${eur(plan.rows[plan.horizon].withTax)}.` : ''} I dati sono disponibili nel prospetto annuale.`;
+    $('bp-primary-legend').textContent = `Stima da FP · ${num(comparison.savingPercent)}%${plan.tax ? ' · con beneficio fiscale' : ''}`;
+    $('bp-reference-legend').textContent = `Media produttore · ${num(comparison.referencePercent)}%${plan.tax ? ' · con beneficio fiscale' : ''}`;
+    $('bp-svg-desc').textContent = `Saldo iniziale ${eur(plan.rows[0].base)}. Al termine di ${plan.horizon} anni: stima da FP ${eur(plan.rows[plan.horizon][key])}, riferimento produttore ${eur(reference.rows[plan.horizon][key])}. ${plan.tax ? 'Incluso il beneficio fiscale ipotetico.' : 'Nessuna agevolazione fiscale inclusa.'} I dati di entrambi i piani sono disponibili nei prospetti annuali.`;
   }
   document.addEventListener('ant:configuration', event => {
     selected = event.detail;
@@ -168,6 +196,7 @@
     const missingKey = selected.rows.filter(r => r.cents === null).map(r => `${selected.line}/${selected.power}:${r.key}:${r.label}`).join('|');
     if (missingKey !== quoteKey) $('bp-quotes').value = '';
     quoteKey = missingKey;
+    $('bp-reference-input-note').textContent = `Riferimento ANT ${selected.line}: media dichiarata ${selected.pro ? '14' : '10'}%, solo per confronto.`;
     $('bp-model').textContent = `ANT ${selected.line} · ${num(selected.power)} kVA · ${$('cabinet').value} · ${$('years').value} ${$('years').value === '1' ? 'anno' : 'anni'} cloud acquistati.`;
     $('bp-config-cost').textContent = `${eur(selected.subtotal / 100)}${selected.total === null ? ' · importo parziale' : ''}`;
     $('bp-quotes-wrap').hidden = selected.missing.length === 0;

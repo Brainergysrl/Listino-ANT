@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { suggestedEligible, parseDecimal, extraDeduction, taxSchedule, project } = require('../business-math.js');
+const { estimateSaving, compareProjects, suggestedEligible, parseDecimal, extraDeduction, taxSchedule, project } = require('../business-math.js');
 const calculator = require('../calculator.js');
 const catalogue = require('../catalogue.js');
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-6, `${a} ≠ ${b}`);
@@ -74,4 +74,40 @@ test('venti anni: 21 righe, saldo cumulato uguale alla somma esatta dei flussi',
  const p=project(example);assert.equal(p.rows.length,21);
  near(p.rows.reduce((s,r)=>s+r.net,0),p.rows[20].base);
  near(p.rows.reduce((s,r)=>s+r.net+r.tax,0),p.rows[20].withTax);
+});
+
+test('modello 20% a FP 1: FP 0,7 → 0,99 dà 16,8936%, con denominatore sul prelievo reale',()=>{
+ near(estimateSaving(.7),16.89361537846387);
+ assert.ok(Math.abs(estimateSaving(.7)-10)>6);
+ const p=compareProjects({...example,tax:null},.7,'PRO');
+ near(p.model.energy,103051.05380862961);near(p.model.gross,30915.316142588883);
+ near(p.reference.energy,85400);near(p.reference.gross,25620);
+ assert.equal(p.model.paybackBase,3);assert.equal(p.reference.paybackBase,4);
+});
+test('riferimenti fissi per linea, anche se la stima FP è più bassa',()=>{
+ for(const line of ['Lite','Industry','PRO']){
+  const p=compareProjects({...example,tax:null},.98,line);
+  assert.equal(p.referencePercent,line==='PRO'?14:10);
+  assert.ok(p.savingPercent<p.referencePercent);
+ }
+});
+test('FP già all’obiettivo o superiore: zero risparmio attribuito, senza penalizzazione artificiale',()=>{
+ for(const f of [.99,1])near(estimateSaving(f),0);
+ const p=compareProjects({...example,tax:null},1,'PRO');assert.equal(p.model.paybackBase,null);assert.equal(p.model.gross,0);
+});
+test('FP non fisici o assenti sono rifiutati, valori molto bassi restano finiti e limitati',()=>{
+ for(const f of [0,-.1,1.01,NaN,Infinity,null,undefined])assert.throws(()=>estimateSaving(f),RangeError);
+ for(const f of [Number.MIN_VALUE,.0001,.1,.5,.7,.98])assert.ok(Number.isFinite(estimateSaving(f))&&estimateSaving(f)>=0&&estimateSaving(f)<=100);
+ assert.throws(()=>compareProjects(example,.7,'Unknown'),RangeError);
+});
+test('i due piani condividono costi, durata e incentivo senza duplicare agevolazioni',()=>{
+ for(const horizon of [5,10,20]){
+  const p=compareProjects({...example,horizon},.7,'PRO');
+  assert.equal(p.model.rows.length,horizon+1);assert.equal(p.reference.rows.length,horizon+1);
+  near(p.model.rows[0].base,p.reference.rows[0].base);
+  near(p.model.tax.inHorizon,p.reference.tax.inHorizon);
+  for(let y=1;y<=horizon;y++)near(p.model.rows[y].costs,p.reference.rows[y].costs);
+ }
+ const off=compareProjects({...example,tax:null},.7,'PRO');
+ assert.equal(off.model.tax,null);assert.equal(off.reference.tax,null);assert.equal(off.model.paybackTax,null);assert.equal(off.reference.npvTax,null);
 });
