@@ -3,3 +3,6 @@
 
 # PDF cliente generati localmente, mai pubblicati
 output/
+
+# File pubblici generati per Cloudflare Pages
+dist/

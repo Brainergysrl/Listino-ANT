@@ -60,7 +60,7 @@ Il logo `assets/ant-logo-clean.png` deriva dal PDF Lite originale; il suffisso �
 
 Su iPhone/iPad: aprire il sito in Safari, Condividi → Aggiungi alla schermata Home. Su Android: aprire in Chrome, menu → Aggiungi a schermata Home (la dicitura può variare). Nome: ANT 2026. Le icone sono predisposte e verificate come risorse; l’aggiunta alla Home non è stata provata su un dispositivo fisico. Non è stato aggiunto un service worker: nessuna disponibilità offline garantita dopo l'installazione. Nessuna persistenza dei preventivi.
 
-Repository: `Siriusmac/Listino-ANT`, sito `https://siriusmac.github.io/Listino-ANT/`. Pubblicazione GitHub Pages dal ramo `main`, cartella radice, con `.nojekyll`. I PDF originali e gli ZIP locali non sono pubblicati.
+Repository: `Brainergysrl/Listino-ANT`, sito GitHub Pages `https://brainergysrl.github.io/Listino-ANT/`. Pubblicazione GitHub Pages dal ramo `main`, cartella radice, con `.nojekyll`. I PDF originali e gli ZIP locali non sono pubblicati.
 
 ## Foto nel riepilogo
 
@@ -136,3 +136,10 @@ Nel business plan, l’opzione “Includi i riferimenti tecnici in fondo al PDF�
 La pagina “Riferimenti tecnici” è un vademecum per il commerciale. Nessun sottotitolo introduttivo ripetuto, campo ragione sociale o pulsante PDF separato. I testi visibili nella pagina e nell’allegato non citano la brochure. Restano i limiti di applicazione e la verifica delle dotazioni per linea, taglio e revisione. La provenienza documentale è registrata sopra per tracciabilità interna.
 
 Il collegamento dal listino apre una nuova scheda conservando la configurazione. `technical-context.js` trasferisce solo il FP dai campi business plan mediante messaggi fra finestre con verifica di origine e finestra mittente; nessun dato in URL, localStorage, sessionStorage o cookie. Il tasto di ritorno riporta alla scheda originaria quando disponibile. Accesso diretto: cosphi 0,80 modificabile. Schede aperte manualmente con tasti modificatori e file locali possono richiedere l’inserimento manuale; il passaggio automatico è verificato via HTTP. La percentuale della curva è l’aumento relativo delle perdite resistive, distinta dal risparmio sul prelievo totale del business plan.
+
+
+### Pubblicazione Cloudflare Brainergy
+
+Repository trasferito a `Brainergysrl/Listino-ANT`, con storico conservato. GitHub Pages resta disponibile come indirizzo transitorio. Account GitHub indicato dal titolare: BrainergyPQ. Configurazione Cloudflare Pages preparata; pubblicazione Cloudflare da completare dopo l’accesso all’account Brainergy. Nessun dominio personalizzato configurato.
+
+Configurazione prevista per Pages: repository `Brainergysrl/Listino-ANT`, ramo `main`, framework nessuno, comando `node scripts/build-static.cjs`, directory di output `dist`. Nome progetto proposto: `listino-ant`, soggetto a disponibilità su Cloudflare. `wrangler.toml` dichiara la stessa directory. Lo script usa solo Node integrato e copia HTML, CSS, JavaScript, manifest, assets e vendor; esclude `output/`, test, documenti, backup e file Git. Non esporta PDF cliente. Prima del deploy verificare il contenuto di `dist/`.
