@@ -9,6 +9,8 @@
   const yearText = v => v === null ? `Oltre ${$('bp-horizon').value} anni` : v === 0 ? 'Anno 0' : `Anno ${v}`;
   let selected = null, selectionKey = '', quoteKey = '', eligibleAuto = true, lastPlan = null;
   const panel = $('business-plan');
+  let pdfBusy = false;
+  const pdfButtons = [$('bp-print'), $('bp-print-complete')];
   function number(id, errors, label, min = 0, max = 1e12, optional = false) {
     const input = $(id);
     const value = M.parseDecimal(input.value, id === 'bp-escalation');
@@ -24,7 +26,7 @@
     $('bp-results').hidden = true;
     $('bp-model-highlight').hidden = true;
     $('bp-kpis').hidden = true;
-    $('bp-print').disabled = true;
+    pdfButtons.forEach(button => { button.disabled = true; });
     $('bp-status').hidden = false;
     lastPlan = null;
     $('bp-assumptions').textContent = '';
@@ -165,7 +167,7 @@
     $('bp-model-highlight').hidden = false;
     $('bp-kpis').classList.toggle('has-tax', Boolean(tax));
     $('bp-kpis').hidden = false;
-    $('bp-print').disabled = false;
+    pdfButtons.forEach(button => { button.disabled = pdfBusy; });
     $('bp-results').hidden = false;
     drawChart(comparison);
     return true;
@@ -240,20 +242,24 @@
   });
   $('bp-form').addEventListener('change', invalidate);
   $('bp-eligible-reset').addEventListener('click', () => { eligibleAuto = true; $('bp-eligible').value = selected && M.suggestedEligible(selected.rows, M.parseDecimal($('bp-quotes').value)) !== null ? M.suggestedEligible(selected.rows, M.parseDecimal($('bp-quotes').value)) : ''; invalidate(); });
-  $('open-business').addEventListener('click', () => { panel.hidden = false; $('bp-inputs').open = true; invalidate(); panel.scrollIntoView({ block: 'start' }); $('business-title').focus({ preventScroll: true }); });
-  $('bp-print').addEventListener('click', async () => {
-    if (!lastPlan) return;
-    const snapshot = { ...lastPlan, report: { ...lastPlan.report, includeTechnical: $('bp-include-technical').checked } };
-    $('bp-print').disabled = true;
-    $('bp-print').textContent = 'Preparazione PDF…';
+  $('open-business').addEventListener('click', () => { panel.hidden = false; $('print').hidden = true; $('bp-inputs').open = true; invalidate(); panel.scrollIntoView({ block: 'start' }); $('business-title').focus({ preventScroll: true }); });
+  async function exportPdf(includeTechnical) {
+    if (!lastPlan || pdfBusy) return;
+    const button = $(includeTechnical ? 'bp-print-complete' : 'bp-print');
+    const snapshot = { ...lastPlan, report: { ...lastPlan.report, includeTechnical } };
+    pdfBusy = true;
+    pdfButtons.forEach(button => { button.disabled = true; });
+    button.textContent = 'Preparazione PDF…';
     try {
       const bytes = await window.ANTBusinessReport.create(snapshot);
       const name = snapshot.report.client.replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '-');
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-      const link = document.createElement('a'); link.href = url; link.download = `Business-plan-ANT-${name}-${snapshot.model.horizon}-anni.pdf`;
+      const link = document.createElement('a'); link.href = url; link.download = `Business-plan-ANT-${name}-${snapshot.model.horizon}-anni${includeTechnical ? '-completo' : ''}.pdf`;
       document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (error) { setStatus('Non è stato possibile generare il PDF. Riprova dopo aver ricaricato la pagina.'); console.error('Generazione PDF:', error); }
-    finally { $('bp-print').disabled = !lastPlan; $('bp-print').textContent = 'Scarica PDF presentazione'; }
-  });
+    finally { pdfBusy = false; pdfButtons.forEach(item => { item.disabled = !lastPlan; }); button.textContent = includeTechnical ? 'Genera PDF completo' : 'Genera PDF del piano'; }
+  }
+  $('bp-print').addEventListener('click', () => exportPdf(false));
+  $('bp-print-complete').addEventListener('click', () => exportPdf(true));
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (!panel.hidden && lastPlan) drawChart(lastPlan); }).observe($('bp-chart'));
 })();
