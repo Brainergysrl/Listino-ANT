@@ -222,7 +222,8 @@
     if (eligibleAuto) $('bp-eligible').value = M.suggestedEligible(selected.rows, M.parseDecimal($('bp-quotes').value)) === null ? '' : String(M.suggestedEligible(selected.rows, M.parseDecimal($('bp-quotes').value)));
     $('bp-reference-input-note').textContent = `Riferimento ANT ${selected.line}: media dichiarata ${selected.pro ? '14' : '10'}%, solo per confronto.`;
     const sheet = window.ANTDatasheets.get(selected.line, selected.power);
-    $('bp-datasheet-note').textContent = sheet ? `Il PDF completo include la scheda tecnica ANT ${selected.line} ${num(selected.power)} kVA (${sheet.year}), tra riepilogo e business plan.` : `Scheda tecnica ANT ${selected.line} ${num(selected.power)} kVA non disponibile tra i documenti forniti: il PDF completo includerà piano e riferimenti tecnici senza la scheda.`;
+    $('bp-datasheet-note').hidden = Boolean(sheet);
+    $('bp-datasheet-note').textContent = sheet ? '' : `Scheda tecnica ANT ${selected.line} ${num(selected.power)} kVA non disponibile: il PDF completo includerà piano e riferimenti tecnici senza la scheda.`;
     $('bp-model').textContent = `ANT ${selected.line} · ${num(selected.power)} kVA · ${$('cabinet').value} · ${$('years').value} ${$('years').value === '1' ? 'anno' : 'anni'} cloud acquistati.`;
     $('bp-config-cost').textContent = `${eur(selected.subtotal / 100)}${selected.total === null ? ' · importo parziale' : ''}`;
     $('bp-quotes-wrap').hidden = selected.missing.length === 0;

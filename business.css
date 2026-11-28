@@ -23,3 +23,5 @@
 .bp-pdf-actions{display:flex;flex-direction:column;gap:10px;flex:0 0 330px;max-width:100%}.bp-pdf-actions .page-button{width:100%;justify-content:center}.bp-pdf-actions .help{margin:0;font-size:11px;line-height:1.6}.bp-heading{align-items:flex-start}@media(max-width:720px){.bp-pdf-actions{flex:auto;width:100%;margin-top:8px}}@media print{.bp-pdf-actions{display:none}}
 
 .bp-back{margin-bottom:6px}#bp-datasheet-note{margin-top:4px;padding-top:10px;border-top:1px solid var(--border)}
+
+.bp-heading>div:first-child{flex:1;min-width:0}.bp-heading .bp-premise{max-width:640px;margin-top:20px;font-size:13px;line-height:1.7}.datasheet-button{margin:12px 0 6px}.datasheet-button:disabled{opacity:.55;cursor:default}

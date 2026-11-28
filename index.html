@@ -17,16 +17,17 @@
   <link rel="stylesheet" href="styles.css?v=accb037fa304">
   <script src="catalogue.js?v=6c5e0bcfbfb0" defer></script>
   <script src="calculator.js?v=07194e347bf2" defer></script>
-  <link rel="stylesheet" href="business.css?v=a49e12494999">
+  <link rel="stylesheet" href="business.css?v=f3b91576c8d9">
   <script src="business-math.js?v=a73ae79d9237" defer></script>
   <script src="vendor/pdf-lib.min.js?v=0f9a5cad0794" defer></script>
   <script src="report-assets.js?v=c310ee65227f" defer></script>
   <script src="technical-content.js?v=60122d3d488d" defer></script>
   <script src="technical-report.js?v=6725ef209d2e" defer></script>
   <script src="datasheets.js?v=876e1aeb79d8" defer></script>
+  <script src="summary-report.js?v=c0525aaf841f" defer></script>
   <script src="business-report.js?v=f47cfb511a3a" defer></script>
-  <script src="business.js?v=8018566f93b5" defer></script>
-  <script src="app.js?v=e79237da8484" defer></script>
+  <script src="business.js?v=18856b7b902b" defer></script>
+  <script src="app.js?v=e06a54861b49" defer></script>
   <script src="technical-context.js?v=da506cc98037" defer></script>
 </head>
 <body>
@@ -67,14 +68,14 @@
       <aside class="summary" aria-labelledby="summary-heading">
         <div class="summary-top"><h2 id="summary-heading">Riepilogo</h2><span>IVA esclusa</span></div>
         <div class="product"><div class="product-info"><h3>ANT <span id="line-name">PRO</span></h3><p id="power-summary">400 <span>kVA</span></p><small id="product-dimensions">Dimensioni: 90 × 120 × 190 cm</small><small id="product-weight">Peso: 1.420 kg</small></div><figure class="product-visual"><img id="product-photo" src="assets/ant-pro.png" width="557" height="929" alt="ANT PRO, foto dal listino" decoding="async"><figcaption>Foto indicativa di linea</figcaption></figure></div>
-        <div id="pricing" aria-live="polite" aria-atomic="true"><div class="price-heading"><span id="total-label">Importo parziale</span><strong id="total">0,00 €</strong></div><p class="price-caption" id="line-note">Listini 2026 · Rev. 1</p><p class="price-caption" id="total-caption">Somma delle sole voci con prezzo noto.</p><dl id="breakdown"></dl><div class="quote-warning" id="quote-warning"><strong>Totale non determinabile</strong><p id="missing"></p></div></div>
+        <div id="pricing" aria-live="polite" aria-atomic="true"><div class="price-heading"><span id="total-label">Importo parziale</span><strong id="total">0,00 €</strong></div><button id="download-datasheet" type="button" class="print-button datasheet-button">Scarica scheda tecnica <span aria-hidden="true">↓</span></button><p id="datasheet-status" class="help" role="status"></p><p class="price-caption" id="line-note">Listini 2026 · Rev. 1</p><p class="price-caption" id="total-caption">Somma delle sole voci con prezzo noto.</p><dl id="breakdown"></dl><div class="quote-warning" id="quote-warning"><strong>Totale non determinabile</strong><p id="missing"></p></div></div>
         <button id="open-business" type="button" class="print-button bp-open">Genera business plan <span aria-hidden="true">→</span></button>
-        <button id="print" type="button" class="print-button">Stampa riepilogo <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg></button>
+        <button id="print" type="button" class="print-button">PDF Riepilogo <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg></button>
+        <p id="summary-pdf-status" class="help" role="status"></p>
       </aside>
     </div>
     <section class="business-plan" id="business-plan" aria-labelledby="business-title" hidden>
-      <div class="bp-heading"><div><span class="bp-eyebrow" id="bp-horizon-heading">BUSINESS PLAN SU RICHIESTA</span><h2 id="business-title" tabindex="-1">Il valore del tuo ANT.</h2><p id="bp-model"></p></div><div class="bp-pdf-actions" role="group" aria-label="Documenti del business plan"><button type="button" class="page-button bp-back" id="close-business">← Torna al configuratore</button><button type="button" class="page-button" id="bp-print" disabled>Genera PDF del piano</button><button type="button" class="page-button" id="bp-print-complete" aria-describedby="bp-complete-help" disabled>Genera PDF completo</button><p class="help" id="bp-complete-help">Includi i riferimenti tecnici in fondo al PDF<br>per generare un unico documento con business plan e allegato tecnico, intestato allo stesso cliente.</p><p class="help" id="bp-datasheet-note" role="status"></p></div></div>
-      <p class="bp-premise">Il piano principale usa la stima ricavata dal FP/cosphi della bolletta, con perdite ipotizzate al 20% del prelievo a FP = 1 e obiettivo FP = 0,99. Il confronto usa le medie dichiarate dal produttore: 10% per Lite/Industry e 14% per PRO. Entrambi sono scenari previsionali, da verificare sull’impianto.</p>
+      <div class="bp-heading"><div><span class="bp-eyebrow" id="bp-horizon-heading">BUSINESS PLAN SU RICHIESTA</span><h2 id="business-title" tabindex="-1">Il valore del tuo ANT.</h2><p id="bp-model"></p><p class="bp-premise">Il piano principale usa la stima ricavata dal FP/cosphi della bolletta, con perdite ipotizzate al 20% del prelievo a FP = 1 e obiettivo FP = 0,99. Il confronto usa le medie dichiarate dal produttore: 10% per Lite/Industry e 14% per PRO. Entrambi sono scenari previsionali, da verificare sull’impianto.</p></div><div class="bp-pdf-actions" role="group" aria-label="Documenti del business plan"><button type="button" class="page-button bp-back" id="close-business">← Torna al configuratore</button><button type="button" class="page-button" id="bp-print" disabled>Genera PDF del piano</button><button type="button" class="page-button" id="bp-print-complete" aria-describedby="bp-complete-help" disabled>Genera PDF completo</button><p class="help" id="bp-complete-help">Un unico documento intestato al cliente con riepilogo, scheda tecnica dell’ANT selezionato, business plan e riferimenti tecnici.</p><p class="help" id="bp-datasheet-note" role="status"></p></div></div>
       <details class="bp-detail" id="bp-inputs"><summary>Dati e ipotesi del business plan</summary>
       <form id="bp-form" novalidate>
         <div class="bp-input-grid">

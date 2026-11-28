@@ -4,6 +4,7 @@
   const catalogue = window.ANT_CATALOGUE;
   const money = cents => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', useGrouping: true }).format(cents / 100);
   const form = $('config');
+  let selected = null, summaryBusy = false, sheetBusy = false;
   let powerInput = $('power');
   if (catalogue.verified && catalogue.products.length) {
     // Solo tagli presenti nei PDF; le due linee condividono il selettore.
@@ -21,7 +22,9 @@
   }
   function render() {
     if (!powerInput.checkValidity() || powerInput.value === '') {
+      selected = null;
       $('pricing').hidden = true; $('print').disabled = true;
+      $('download-datasheet').disabled = true;
       $('power-summary').textContent = 'Potenza non valida';
       $('line-note').textContent = 'Seleziona un taglio di potenza dal menu.';
       $('pro').disabled = true; $('pro').checked = false;
@@ -29,13 +32,18 @@
       document.dispatchEvent(new CustomEvent('ant:configuration', { detail: null }));
       return;
     }
-    $('pricing').hidden = false; $('print').disabled = false;
+    $('pricing').hidden = false; $('print').disabled = summaryBusy;
     const power = Number(powerInput.value);
     const hasPro = !catalogue.verified || catalogue.products.some(p => p.power === power && p.line === 'PRO');
     $('pro').disabled = power < 150 || !hasPro;
     if ($('pro').disabled) $('pro').checked = false;
     $('pro-help').textContent = power < 150 ? 'PRO non disponibile sotto 150 kVA.' : !hasPro ? 'PRO non disponibile per questo taglio.' : catalogue.verified ? 'Versione PRO disponibile per questo taglio.' : 'Disponibile da 150 kVA, previa verifica del taglio.';
     const result = window.ANTCalculator.calculate({ power, pro: $('pro').checked, meter: $('meter').checked, cabinet: $('cabinet').value, years: Number($('years').value) }, catalogue);
+    selected = result;
+    const sheet = window.ANTDatasheets.get(result.line, result.power);
+    $('download-datasheet').disabled = sheetBusy || !sheet;
+    $('datasheet-status').textContent = sheet ? '' : `Scheda tecnica ANT ${result.line} ${power.toLocaleString('it-IT')} kVA non disponibile.`;
+    $('summary-pdf-status').textContent = '';
     $('meter').disabled = !result.meterAvailable;
     $('meter').checked = result.meter;
     $('meter-help').textContent = result.pro ? 'Meter incluso in PRO. Opzione aggiuntiva disabilitata.' : result.meterAvailable ? 'Accessorio disponibile per questo taglio.' : result.product?.meter === false ? 'Meter MID non disponibile per questo taglio.' : 'Disponibilità da verificare sul listino.';
@@ -89,6 +97,42 @@
   form.addEventListener('change', render);
   form.addEventListener('submit', e => e.preventDefault());
   form.addEventListener('reset', () => setTimeout(render, 0));
-  $('print').addEventListener('click', () => window.print());
+  function download(bytes, filename) {
+    const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+    const link = document.createElement('a'); link.href = url; link.download = filename;
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  $('download-datasheet').addEventListener('click', async () => {
+    if (!selected || sheetBusy) return;
+    const snapshot = selected;
+    sheetBusy = true; $('download-datasheet').disabled = true;
+    $('datasheet-status').textContent = 'Preparazione scheda tecnica…';
+    try {
+      const sheet = await window.ANTDatasheets.load(snapshot.line, snapshot.power);
+      if (!sheet) throw new Error('Scheda non disponibile');
+      download(sheet.bytes, `Scheda-tecnica-ANT-${snapshot.line}-${snapshot.power}-kVA.pdf`);
+      $('datasheet-status').textContent = `Scheda ANT ${snapshot.line} ${snapshot.power} kVA scaricata.`;
+    } catch (error) {
+      $('datasheet-status').textContent = 'Impossibile scaricare la scheda tecnica. Riprova.';
+      console.error('Download scheda tecnica:', error);
+    } finally {
+      sheetBusy = false;
+      $('download-datasheet').disabled = !selected || !window.ANTDatasheets.get(selected.line, selected.power);
+    }
+  });
+  $('print').addEventListener('click', async () => {
+    if (!selected || summaryBusy) return;
+    const snapshot = selected, options = {cabinet:$('cabinet').value, years:Number($('years').value)};
+    summaryBusy = true; $('print').disabled = true;
+    $('summary-pdf-status').textContent = 'Preparazione PDF riepilogo…';
+    try {
+      download(await window.ANTSummaryReport.create(snapshot, options), `Riepilogo-ANT-${snapshot.line}-${snapshot.power}-kVA.pdf`);
+      $('summary-pdf-status').textContent = 'PDF riepilogo scaricato.';
+    } catch (error) {
+      $('summary-pdf-status').textContent = 'Impossibile generare il PDF riepilogo. Riprova.';
+      console.error('PDF riepilogo:', error);
+    } finally { summaryBusy = false; $('print').disabled = !selected; }
+  });
   render();
 })();
