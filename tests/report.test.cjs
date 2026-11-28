@@ -29,6 +29,13 @@ test('PDF unico: allegato opzionale dopo il piano, senza modificare lo scenario'
  const c=M.compareProjects(input,.7,'PRO');
  c.report={...input,client:'Cliente dimostrativo',date:'28/11/2026',line:'PRO',power:400,cabinet:'IP21',cloudYears:1,rows:[{label:'Configurazione',euros:78500}],includeTechnical:true};
  const original=JSON.stringify(c.model);
- const pdf=await PDFDocument.load(await create(c));assert.equal(pdf.getPageCount(),9);assert.match(pdf.getTitle(),/Business plan/);assert.equal(JSON.stringify(c.model),original);
+ const pdf=await PDFDocument.load(await create(c));assert.equal(pdf.getPageCount(),11);assert.match(pdf.getTitle(),/Business plan/);assert.equal(JSON.stringify(c.model),original);
  c.report.includeTechnical=false;assert.equal((await PDFDocument.load(await create(c))).getPageCount(),4);
+});
+
+test('PDF completo PRO senza scheda: nessuna sostituzione con Industry',async()=>{
+ const input={investment:90000,consumption:610000,price:.3,horizon:5,discountRate:0,tax:null};
+ const c=M.compareProjects(input,.7,'PRO');
+ c.report={...input,client:'Cliente dimostrativo',date:'28/11/2026',line:'PRO',power:500,cabinet:'IP21',cloudYears:1,rows:[{label:'Configurazione',euros:90000}],includeTechnical:true};
+ assert.equal((await PDFDocument.load(await create(c))).getPageCount(),10);
 });

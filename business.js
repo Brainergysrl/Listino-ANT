@@ -221,6 +221,8 @@
     quoteKey = missingKey;
     if (eligibleAuto) $('bp-eligible').value = M.suggestedEligible(selected.rows, M.parseDecimal($('bp-quotes').value)) === null ? '' : String(M.suggestedEligible(selected.rows, M.parseDecimal($('bp-quotes').value)));
     $('bp-reference-input-note').textContent = `Riferimento ANT ${selected.line}: media dichiarata ${selected.pro ? '14' : '10'}%, solo per confronto.`;
+    const sheet = window.ANTDatasheets.get(selected.line, selected.power);
+    $('bp-datasheet-note').textContent = sheet ? `Il PDF completo include la scheda tecnica ANT ${selected.line} ${num(selected.power)} kVA (${sheet.year}), tra riepilogo e business plan.` : `Scheda tecnica ANT ${selected.line} ${num(selected.power)} kVA non disponibile tra i documenti forniti: il PDF completo includerà piano e riferimenti tecnici senza la scheda.`;
     $('bp-model').textContent = `ANT ${selected.line} · ${num(selected.power)} kVA · ${$('cabinet').value} · ${$('years').value} ${$('years').value === '1' ? 'anno' : 'anni'} cloud acquistati.`;
     $('bp-config-cost').textContent = `${eur(selected.subtotal / 100)}${selected.total === null ? ' · importo parziale' : ''}`;
     $('bp-quotes-wrap').hidden = selected.missing.length === 0;
@@ -242,7 +244,8 @@
   });
   $('bp-form').addEventListener('change', invalidate);
   $('bp-eligible-reset').addEventListener('click', () => { eligibleAuto = true; $('bp-eligible').value = selected && M.suggestedEligible(selected.rows, M.parseDecimal($('bp-quotes').value)) !== null ? M.suggestedEligible(selected.rows, M.parseDecimal($('bp-quotes').value)) : ''; invalidate(); });
-  $('open-business').addEventListener('click', () => { panel.hidden = false; $('print').hidden = true; $('bp-inputs').open = true; invalidate(); panel.scrollIntoView({ block: 'start' }); $('business-title').focus({ preventScroll: true }); });
+  $('open-business').addEventListener('click', () => { panel.hidden = false; $('print').hidden = true; $('open-business').hidden = true; $('bp-inputs').open = true; invalidate(); panel.scrollIntoView({ block: 'start' }); $('business-title').focus({ preventScroll: true }); });
+  $('close-business').addEventListener('click', () => { panel.hidden = true; $('print').hidden = false; $('open-business').hidden = false; $('config').scrollIntoView({ block: 'start' }); $('open-business').focus({ preventScroll: true }); });
   async function exportPdf(includeTechnical) {
     if (!lastPlan || pdfBusy) return;
     const button = $(includeTechnical ? 'bp-print-complete' : 'bp-print');
@@ -256,7 +259,7 @@
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       const link = document.createElement('a'); link.href = url; link.download = `Business-plan-ANT-${name}-${snapshot.model.horizon}-anni${includeTechnical ? '-completo' : ''}.pdf`;
       document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch (error) { setStatus('Non è stato possibile generare il PDF. Riprova dopo aver ricaricato la pagina.'); console.error('Generazione PDF:', error); }
+    } catch (error) { setStatus('Non è stato possibile generare il PDF. Verifica la connessione o la disponibilità della scheda tecnica e riprova.'); console.error('Generazione PDF:', error); }
     finally { pdfBusy = false; pdfButtons.forEach(item => { item.disabled = !lastPlan; }); button.textContent = includeTechnical ? 'Genera PDF completo' : 'Genera PDF del piano'; }
   }
   $('bp-print').addEventListener('click', () => exportPdf(false));

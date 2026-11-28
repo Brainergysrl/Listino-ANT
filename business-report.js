@@ -3,6 +3,7 @@
   'use strict';
   const isNode = typeof module !== 'undefined' && module.exports;
   const math = isNode ? require('./business-math.js') : root.ANTBusinessMath;
+  const sheets = isNode ? require('./datasheets.js') : root.ANTDatasheets;
   const lib = isNode ? require('./vendor/pdf-lib.min.js') : root.PDFLib;
   const num = v => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2, useGrouping: true }).format(v);
   const money = v => `${num(v)} €`;
@@ -20,6 +21,7 @@
     const C = { ink: rgb(.09,.14,.18), muted: rgb(.39,.44,.48), blue: rgb(0,.38,.65), pale: rgb(.92,.96,.99), line: rgb(.85,.89,.91), grey: rgb(.55,.59,.62), green: rgb(.04,.43,.32), paper: rgb(.96,.97,.98) };
     const W = 595.28, H = 841.89, L = 40, R = W - 40, CW = R - L;
     const r = data.report, main = data.model, reference = data.reference, tax = Boolean(main.tax), flowKey = tax ? 'withTax' : 'base';
+    const datasheet = r.includeTechnical ? await sheets.load(r.line, r.power) : null;
     const a = math.profitability(main, tax), b = math.profitability(reference, tax);
     let page;
     function text(value, x, top, size=10, options={}) {
@@ -86,7 +88,7 @@
     y=lines(`TIR ${percent(a.irr)} rispetto al tasso ${num(r.discountRate)}%. VAN ${money(a.npv)}. ${tax?'Flussi comprensivi del beneficio fiscale ipotetico.':'Flussi dei soli risparmi energetici, senza agevolazione.'}`,L,y+23,CW,9,{color:C.muted});
     lines('Proiezione basata su ipotesi dichiarate. Installazione e manutenzione escluse dal perimetro; risultati da verificare con monitoraggio.',L,Math.max(y+13,736),CW,8,{color:C.muted});
     // 2. Configurazione, costo e grafico vettoriale.
-    newPage('Configurazione / grafico del rientro');
+    newPage(r.includeTechnical ? 'Riepilogo della configurazione' : 'Configurazione / grafico del rientro');
     text(`ANT ${r.line} - ${num(r.power)} kVA`,L,137,21,{bold:true});
     const dims=r.dimensions?`${r.dimensions.join(' x ')} cm`:'Non disponibili';
     const specs=[['Cabinet',r.cabinet],['Cloud acquistato',`${r.cloudYears} ${r.cloudYears===1?'anno':'anni'} / primo gratuito`],['Dimensioni',dims],['Peso',r.weight?`${num(r.weight)} kg`:'Non disponibile'],['Prelievo / FP',`${num(r.consumption)} kWh / ${num(data.factor)}`],['Prezzo iniziale',`${num(r.price)} €/kWh`]];
@@ -94,7 +96,12 @@
     const costRows=r.rows.map(row=>[row.label,row.note&&row.euros===0?row.note:money(row.euros)]);
     costRows.push(['Totale investimento / IVA esclusa',money(r.investment)]);
     table(293,['Voce della configurazione','Importo'],costRows,[355,CW-355],{rowH:23,headerH:25,size:9});
-    const gt=510, gl=L+53, gr=R-10, gb=724;
+    if (r.includeTechnical) {
+      lines(datasheet ? `Scheda tecnica del produttore: ANT ${r.line} ${num(r.power)} kVA, edizione ${datasheet.entry.year}, allegata nella pagina seguente. Configurazione e prezzi del riepilogo: listino 2026.` : `Scheda tecnica ANT ${r.line} ${num(r.power)} kVA non disponibile tra i documenti forniti. Il documento prosegue con il business plan e i riferimenti tecnici.`,L,515,CW,10,{color:C.muted});
+      newPage('Business plan / grafico del rientro');
+      text(`ANT ${r.line} - ${num(r.power)} kVA`,L,137,21,{bold:true});
+    }
+    const gt=r.includeTechnical?205:510, gl=L+53, gr=R-10, gb=r.includeTechnical?650:724;
     text('Saldo cumulato dell’investimento',L,gt-23,14,{bold:true});
     const all=[...main.rows.map(z=>z[flowKey]),...reference.rows.map(z=>z[flowKey])];let low=Math.min(0,...all),high=Math.max(0,...all);if(high===low)high=low+1;const pad=(high-low)*.05;low-=pad;high+=pad;
     const gx=n=>gl+n/r.horizon*(gr-gl),gy=v=>gb-(v-low)/(high-low)*(gb-gt);
@@ -106,7 +113,8 @@
       const pb=tax?scenario.paybackTax:scenario.paybackBase;
       if(pb!==null)page.drawCircle({x:gx(pb),y:H-gy(scenario.rows[pb][flowKey]),size:3,color});
     }
-    line(L,756,L+18,756,C.blue,2);text(`Stima FP ${num(data.savingPercent)}%`,L+24,751,8,{color:C.blue});line(L+210,756,L+228,756,C.grey,1.2,[4,3]);text(`Media produttore ${num(data.referencePercent)}%`,L+235,751,8,{color:C.muted});
+    const legendTop = r.includeTechnical?690:756;
+    line(L,legendTop,L+18,legendTop,C.blue,2);text(`Stima FP ${num(data.savingPercent)}%`,L+24,legendTop-5,8,{color:C.blue});line(L+210,legendTop,L+228,legendTop,C.grey,1.2,[4,3]);text(`Media produttore ${num(data.referencePercent)}%`,L+235,legendTop-5,8,{color:C.muted});
     // 3. Prospetto annuale dei due scenari.
     newPage('Flussi annuali / confronto');
     text(`Orizzonte ${r.horizon} anni`,L,137,21,{bold:true});
@@ -128,7 +136,22 @@
     let yy=181;for(const [title,body] of sections){text(title,L,yy,10,{bold:true,color:C.blue});yy=lines(body,L,yy+17,CW,8.4,{color:C.muted})+15;}
     yy=lines('Riferimenti metodologici: Reserve Bank of Australia, Firms’ Investment Decisions and Interest Rates; NIST Handbook 135, Life-Cycle Costing Manual. Fiscalità: MIMIT, Nuovo Piano Transizione 5.0 - Iperammortamento 2026.',L,yy,CW,7.4,{color:C.muted});
     if(yy>770)throw new Error('Contenuto del report troppo lungo per il formato previsto');
-    // Footer su tutte le pagine, con intestatario e revisione.
+    // Documento completo: riepilogo, scheda originale del modello, piano, riferimenti.
+    const originalSheets = new Set();
+    if (r.includeTechnical) {
+      const summary=pdf.getPages()[1]; pdf.removePage(1); pdf.insertPage(0,summary);
+      if (datasheet) {
+        const source=await PDFDocument.load(datasheet.bytes);
+        if(source.getPageCount()!==datasheet.entry.pages)throw new Error('Scheda tecnica non coerente con il catalogo documenti');
+        const embedded=await pdf.embedPages(source.getPages());
+        embedded.forEach((sheet,i)=>{
+          const target=pdf.insertPage(1+i,[W,H]);
+          const scale=Math.min(W/sheet.width,(H-34)/sheet.height);
+          target.drawPage(sheet,{x:(W-sheet.width*scale)/2,y:34,width:sheet.width*scale,height:sheet.height*scale});
+          originalSheets.add(target);
+        });
+      }
+    }
     const pages=pdf.getPages();
     if (r.includeTechnical) {
       const technical = isNode ? require('./technical-report.js') : root.ANTTechnicalReport;
@@ -136,7 +159,10 @@
       const copied = await pdf.copyPages(appendix, appendix.getPageIndices());
       copied.forEach(p => pdf.addPage(p));
     }
-    const totalPages=pdf.getPageCount();for(let i=0;i<pages.length;i++){page=pages[i];line(L,793,R,793);text(`Brainergy / ANT - ${r.client.length>65?r.client.slice(0,62)+'...':r.client}`,L,803,7,{color:C.muted});text(`${r.date}  |  ${i+1} / ${totalPages}`,R,803,7,{right:true,color:C.muted});}
+    const totalPages=pdf.getPageCount();for(let i=0;i<pages.length;i++){
+      page=pages[i]; const footerTop=originalSheets.has(page)?H-23:793;
+      line(L,footerTop,R,footerTop);text(`Brainergy / ANT - ${r.client.length>65?r.client.slice(0,62)+'...':r.client}`,L,footerTop+10,7,{color:C.muted});text(`${r.date}  |  ${i+1} / ${totalPages}`,R,footerTop+10,7,{right:true,color:C.muted});
+    }
     return pdf.save();
   }
   const api={create};if(isNode)module.exports=api;else root.ANTBusinessReport=api;
