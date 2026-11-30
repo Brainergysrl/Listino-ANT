@@ -1,6 +1,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
+  const branding = node ? require('./pdf-branding.js') : root.ANTPDFBranding;
   const lib = node ? require('./vendor/pdf-lib.min.js') : root.PDFLib;
   const content = node ? require('./technical-content.js') : root.ANTTechnicalContent;
   const clean = v => String(v ?? '').replace(/φ/g, 'phi').replace(/→/g, ' -> ').replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/−/g, '-').replace(/\u202f|\u00a0/g, ' ');
@@ -17,19 +18,16 @@
     function line(x1,t1,x2,t2,color=light,width=.7) {page.drawLine({start:{x:x1,y:H-t1},end:{x:x2,y:H-t2},color,thickness:width});}
     function wrap(v,top,size=10,color=grey) {let t=top; for(const para of clean(v).split('\n')) {let row='';for(const word of para.split(/\s+/)){const next=row?row+' '+word:word;if(regular.widthOfTextAtSize(next,size)>R-L && row){text(row,L,t,size,color);t+=size*1.5;row=word;}else row=next;}if(row){text(row,L,t,size,color);t+=size*1.5;}}return t;}
     function image(img,x,top,w,h){const scale=Math.min(w/img.width,h/img.height);page.drawImage(img,{x,y:H-top-img.height*scale,width:img.width*scale,height:img.height*scale});}
-    function next(title){page=doc.addPage([W,H]);image(ant,L,24,110,58);image(brain,R-66,18,66,66);line(L,96,R,96);text('RIFERIMENTI TECNICI / ANT',L,109,9,blue,bold);y=134;if(input.client)y=wrap(input.client,y,13,ink)+7;text(title,L,y,20,ink,bold);y+=40;}
+    function next(title){page=doc.addPage([W,H]);branding.header(page,{regular,ant,brain});line(L,96,R,96);text('RIFERIMENTI TECNICI / ANT',L,109,9,blue,bold);y=134;if(input.client)y=wrap(input.client,y,13,ink)+7;text(title,L,y,20,ink,bold);y+=40;}
     function section(title,body,compact=false){text(title,L,y,compact?10.5:12,blue,bold);y=wrap(body,y+(compact?18:23),compact?9:10)+(compact?10:17);if(y>777)throw new Error('Pagina tecnica troppo lunga');}
     next('Fenomeni di power quality');
     for(let i=0;i<3;i++) section(content.phenomena[i][0], `${content.phenomena[i][1]}\nIntervento ANT. ${content.interventions[i]}`);
     next('Power quality (continua)');
     for(let i=3;i<6;i++) section(content.phenomena[i][0], `${content.phenomena[i][1]}\nIntervento ANT. ${content.interventions[i]}`);
-    next(content.definition[0]);
-    y=wrap(content.definition[1],y,10)+20;
-    for(const [title,body] of content.definitionDetails) section(title,body);
     next('CosPhi e Fattore di potenza');
     const f=input.factor,inc=f===0?null:(1/f**2-1)*100,n=v=>new Intl.NumberFormat('it-IT',{maximumFractionDigits:2}).format(v);
     section('Il valore di bolletta',`Cosphi ${n(f)}: ${inc===null?'aumento non finito nel modello':`aumento teorico delle perdite resistive +${n(inc)}% rispetto a cosphi 1`}. Il calcolo confronta le perdite nei conduttori a pari potenza utile, tensione, resistenza e durata. La percentuale riguarda queste perdite; il risparmio sul prelievo totale richiede anche la loro incidenza iniziale.`);
-    section('FP e cosphi', 'Cosphi descrive lo sfasamento alla fondamentale; FP = P / S considera anche la distorsione. Sono entrambi adimensionali. In questo grafico trascuriamo il THD e assumiamo FP = cosphi. Aumento (%) = (1/f² - 1) x 100. Il business plan usa separatamente l’ipotesi del 20% di perdite a FP 1 e un obiettivo FP 0,99.');
+    section('FP e cosphi', 'Cosphi descrive lo sfasamento alla fondamentale; FP = P / S considera anche la distorsione. Sono entrambi adimensionali. Analizziamo il caso semplice FP = cosphi: il THD non viene considerato. Aumento (%) = (1/f² - 1) x 100. Il business plan usa separatamente l’ipotesi del 20% di perdite a FP 1 e un obiettivo FP 0,99.');
     const top=y+12,bottom=682,left=L+55,right=R-20,limit=inc===null?100:Math.max(100,Math.ceil(inc/100)*100);
     text('Aumento delle perdite (%) / cosphi da 1 a 0',L,y,11,ink,bold);
     for(let i=0;i<=4;i++){const x=left+(right-left)*i/4;line(x,top+25,x,bottom);text(n(limit*i/4),x-7,bottom+10,8,grey);const t=top+25+(bottom-top-25)*i/4;line(left,t,right,t);text(n(1-i/4),L+19,t-4,8,grey);}

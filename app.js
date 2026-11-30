@@ -111,7 +111,7 @@
     try {
       const sheet = await window.ANTDatasheets.load(snapshot.line, snapshot.power);
       if (!sheet) throw new Error('Scheda non disponibile');
-      download(sheet.bytes, `Scheda-tecnica-ANT-${snapshot.line}-${snapshot.power}-kVA.pdf`);
+      download(await window.ANTPDFBranding.datasheet(sheet), `Scheda-tecnica-ANT-${snapshot.line}-${snapshot.power}-kVA.pdf`);
       $('datasheet-status').textContent = `Scheda ANT ${snapshot.line} ${snapshot.power} kVA scaricata.`;
     } catch (error) {
       $('datasheet-status').textContent = 'Impossibile scaricare la scheda tecnica. Riprova.';

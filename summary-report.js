@@ -2,6 +2,8 @@
 (function(root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
+  const content = node ? require('./technical-content.js') : root.ANTTechnicalContent;
+  const branding = node ? require('./pdf-branding.js') : root.ANTPDFBranding;
   const lib = node ? require('./vendor/pdf-lib.min.js') : root.PDFLib;
   const fmt = v => new Intl.NumberFormat('it-IT', {maximumFractionDigits:2,useGrouping:true}).format(v);
   const money = cents => new Intl.NumberFormat('it-IT', {style:'currency',currency:'EUR',useGrouping:true}).format(cents / 100);
@@ -32,19 +34,19 @@
     }
     function line(top){page.drawLine({start:{x:L,y:H-top},end:{x:R,y:H-top},color:C.line,thickness:.7});}
     function image(img,x,top,w,h){const k=Math.min(w/img.width,h/img.height);page.drawImage(img,{x,y:H-top-img.height*k,width:img.width*k,height:img.height*k});}
-    image(ant,L,27,110,58);image(brain,R-66,20,66,66);line(96);
+    branding.header(page,{regular,ant,brain});line(96);
     text('RIEPILOGO DELLA CONFIGURAZIONE',L,109,9,{bold:true,blue:true});
     text(`ANT ${result.line} - ${fmt(result.power)} kVA`,L,137,23,{bold:true});
     text(`Data: ${options.date || new Date().toLocaleDateString('it-IT')}`,L,172,9,{muted:true});
     const specs=[['Dimensioni',result.product.dimensionsCm?result.product.dimensionsCm.join(' × ')+' cm':'Non disponibili'],['Peso',Number.isFinite(result.product.weightKg)?fmt(result.product.weightKg)+' kg':'Non disponibile'],['Cabinet',options.cabinet || result.rows.find(r=>r.key==='cabinet')?.label || 'IP21'],['Cloud',`${options.years || 1} ${options.years>1?'anni':'anno'} / primo anno incluso`]];
-    specs.forEach(([label,value],i)=>{const x=L+(i%2)*265,y=202+Math.floor(i/2)*42;text(label,x,y,8,{muted:true});text(value,x,y+13,10,{bold:true});});
-    let y=302;
+    specs.forEach(([label,value],i)=>{const x=L+(i%2)*265,y=195+Math.floor(i/2)*35;text(label,x,y,8,{muted:true});text(value,x,y+13,10,{bold:true});});
+    let y=276;
     text('Voce della configurazione',L,y,9,{bold:true});text('Importo IVA esclusa',R,y,9,{bold:true,right:true});line(y+22);y+=32;
     for(const row of result.rows){
       const value=row.cents===null?'Da quotare':row.cents===0&&row.note?row.note:money(row.cents);
       const end=wrap(row.label,L,y,335,10);
       text(value,R,y,10,{right:true,bold:true});
-      y=Math.max(y+30,end+10);line(y-7);
+      y=Math.max(y+25,end+8);line(y-7);
     }
     y+=14;
     page.drawRectangle({x:L,y:H-y-64,width:R-L,height:64,color:C.pale});
@@ -53,7 +55,12 @@
     y+=80;
     text('Listini 2026 · Rev. 1 · IVA esclusa',L,y,9,{muted:true});
     if(result.total===null) y=wrap(`Somma delle sole voci con prezzo noto. Da quotare: ${result.missing.join('; ')}. Il totale definitivo richiede la quotazione delle voci mancanti.`,L,y+23,R-L,10,{bold:true});
-    wrap('Configurazione commerciale indicativa. Installazione e manutenzione escluse. Il primo anno cloud è incluso; gli anni aggiuntivi selezionati sono acquistati con ANT.',L,Math.max(y+23,719),R-L,9,{muted:true});
+    y+=22;
+    text(content.definition[0],L,y,12,{bold:true,blue:true});
+    y=wrap(content.definition[1],L,y+20,R-L,8.8,{muted:true})+8;
+    for(const [title,body] of content.definitionDetails){text(title,L,y,9,{bold:true,blue:true});y=wrap(body,L,y+15,R-L,8.3,{muted:true})+8;}
+    wrap('Installazione e manutenzione escluse. Configurazione commerciale indicativa.',L,769,R-L,8,{muted:true});
+    if(y>766)throw new Error('Riepilogo troppo lungo per il formato previsto');
     line(793);text('ANT / Brainergy · Riepilogo configurazione',L,803,8,{muted:true});text('1 / 1',R,803,8,{right:true,muted:true});
     return doc.save();
   }

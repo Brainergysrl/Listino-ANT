@@ -22,12 +22,13 @@
   <script src="vendor/pdf-lib.min.js?v=0f9a5cad0794" defer></script>
   <script src="report-assets.js?v=c310ee65227f" defer></script>
   <script src="technical-content.js?v=60122d3d488d" defer></script>
-  <script src="technical-report.js?v=6725ef209d2e" defer></script>
+  <script src="pdf-branding.js?v=2ac435e44884" defer></script>
+  <script src="technical-report.js?v=d34132151b4b" defer></script>
   <script src="datasheets.js?v=876e1aeb79d8" defer></script>
-  <script src="summary-report.js?v=c0525aaf841f" defer></script>
-  <script src="business-report.js?v=f47cfb511a3a" defer></script>
+  <script src="summary-report.js?v=20792b2fd372" defer></script>
+  <script src="business-report.js?v=c2d1004c3f9e" defer></script>
   <script src="business.js?v=18856b7b902b" defer></script>
-  <script src="app.js?v=e06a54861b49" defer></script>
+  <script src="app.js?v=9a8ab2189fe5" defer></script>
   <script src="technical-context.js?v=da506cc98037" defer></script>
 </head>
 <body>
@@ -75,7 +76,7 @@
       </aside>
     </div>
     <section class="business-plan" id="business-plan" aria-labelledby="business-title" hidden>
-      <div class="bp-heading"><div><span class="bp-eyebrow" id="bp-horizon-heading">BUSINESS PLAN SU RICHIESTA</span><h2 id="business-title" tabindex="-1">Il valore del tuo ANT.</h2><p id="bp-model"></p><p class="bp-premise">Il piano principale usa la stima ricavata dal FP/cosphi della bolletta, con perdite ipotizzate al 20% del prelievo a FP = 1 e obiettivo FP = 0,99. Il confronto usa le medie dichiarate dal produttore: 10% per Lite/Industry e 14% per PRO. Entrambi sono scenari previsionali, da verificare sull’impianto.</p></div><div class="bp-pdf-actions" role="group" aria-label="Documenti del business plan"><button type="button" class="page-button bp-back" id="close-business">← Torna al configuratore</button><button type="button" class="page-button" id="bp-print" disabled>Genera PDF del piano</button><button type="button" class="page-button" id="bp-print-complete" aria-describedby="bp-complete-help" disabled>Genera PDF completo</button><p class="help" id="bp-complete-help">Un unico documento intestato al cliente con riepilogo, scheda tecnica dell’ANT selezionato, business plan e riferimenti tecnici.</p><p class="help" id="bp-datasheet-note" role="status"></p></div></div>
+      <div class="bp-heading"><div><span class="bp-eyebrow" id="bp-horizon-heading">BUSINESS PLAN SU RICHIESTA</span><h2 id="business-title" tabindex="-1">Il valore del tuo ANT.</h2><p id="bp-model"></p><p class="bp-premise">Il piano principale usa la stima ricavata dal FP/cosphi della bolletta, con perdite ipotizzate al 20% del prelievo a FP = 1 e obiettivo FP = 0,99. Il confronto usa le medie dichiarate dal produttore: 10% per Lite/Industry e 14% per PRO. Caso semplice: FP = cosphi, senza considerare il THD. Entrambi sono scenari previsionali, da verificare sull’impianto.</p></div><div class="bp-pdf-actions" role="group" aria-label="Documenti del business plan"><button type="button" class="page-button bp-back" id="close-business">← Torna al configuratore</button><button type="button" class="page-button" id="bp-print" disabled>Genera PDF del piano</button><button type="button" class="page-button" id="bp-print-complete" aria-describedby="bp-complete-help" disabled>Genera PDF completo</button><p class="help" id="bp-complete-help">Un unico documento intestato al cliente con riepilogo, scheda tecnica dell’ANT selezionato, business plan e riferimenti tecnici.</p><p class="help" id="bp-datasheet-note" role="status"></p></div></div>
       <details class="bp-detail" id="bp-inputs"><summary>Dati e ipotesi del business plan</summary>
       <form id="bp-form" novalidate>
         <div class="bp-input-grid">

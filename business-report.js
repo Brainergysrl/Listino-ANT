@@ -3,7 +3,9 @@
   'use strict';
   const isNode = typeof module !== 'undefined' && module.exports;
   const math = isNode ? require('./business-math.js') : root.ANTBusinessMath;
+  const content = isNode ? require('./technical-content.js') : root.ANTTechnicalContent;
   const sheets = isNode ? require('./datasheets.js') : root.ANTDatasheets;
+  const branding = isNode ? require('./pdf-branding.js') : root.ANTPDFBranding;
   const lib = isNode ? require('./vendor/pdf-lib.min.js') : root.PDFLib;
   const num = v => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2, useGrouping: true }).format(v);
   const money = v => `${num(v)} €`;
@@ -18,7 +20,7 @@
     pdf.setTitle(`Business plan ANT - ${data.report.client}`); pdf.setAuthor('Brainergy'); pdf.setSubject('Confronto di scenari economici di efficientamento energetico'); pdf.setCreator('Configuratore ANT / Brainergy');
     const regular = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
     const ant = await pdf.embedPng(assets.ant), brain = await pdf.embedPng(assets.brainergy);
-    const C = { ink: rgb(.09,.14,.18), muted: rgb(.39,.44,.48), blue: rgb(0,.38,.65), pale: rgb(.92,.96,.99), line: rgb(.85,.89,.91), grey: rgb(.55,.59,.62), green: rgb(.04,.43,.32), paper: rgb(.96,.97,.98) };
+    const C = { ink: rgb(.09,.14,.18), muted: rgb(.39,.44,.48), blue: rgb(0,.38,.65), pale: rgb(.92,.96,.99), line: rgb(.85,.89,.91), grey: rgb(.55,.59,.62), orange: rgb(.85,.42,.07), green: rgb(.04,.43,.32), paper: rgb(.96,.97,.98) };
     const W = 595.28, H = 841.89, L = 40, R = W - 40, CW = R - L;
     const r = data.report, main = data.model, reference = data.reference, tax = Boolean(main.tax), flowKey = tax ? 'withTax' : 'base';
     const datasheet = r.includeTechnical ? await sheets.load(r.line, r.power) : null;
@@ -46,7 +48,7 @@
     function box(x,top,width,height,color=C.paper) {page.drawRectangle({x,y:H-top-height,width,height,color});}
     function imageFit(img,x,top,w,h) {const scale=Math.min(w/img.width,h/img.height);page.drawImage(img,{x,y:H-top-img.height*scale,width:img.width*scale,height:img.height*scale});}
     function newPage(section) {
-      page=pdf.addPage([W,H]); imageFit(ant,L,27,110,58);imageFit(brain,R-66,20,66,66);line(L,96,R,96);
+      page=pdf.addPage([W,H]); branding.header(page,{regular,ant,brain});line(L,96,R,96);
       text(section.toUpperCase(),L,109,9,{bold:true,color:C.blue});
     }
     function table(top, headers, rows, widths, opts={}) {
@@ -78,7 +80,8 @@
       ['Energia evitata / anno',`${num(main.energy)} kWh`,`${num(reference.energy)} kWh`],
       ['Valore lordo / primo anno',money(main.gross),money(reference.gross)],
       ['Investimento iniziale',money(r.investment),money(r.investment)],
-      ['Rientro dello scenario',year(tax?main.paybackTax:main.paybackBase),year(tax?reference.paybackTax:reference.paybackBase)],
+      ['Rientro / soli risparmi energetici',year(main.paybackBase),year(reference.paybackBase)],
+      ...(tax ? [['Rientro / con iperammortamento',year(main.paybackTax),year(reference.paybackTax)],['Beneficio fiscale nel periodo',money(main.tax.inHorizon),money(reference.tax.inHorizon)]] : []),
       ['TIR annuo',percent(a.irr),percent(b.irr)],
       [`VAN / tasso ${num(r.discountRate)}%`,money(a.npv),money(b.npv)],
       [`Saldo cumulato a ${r.horizon} anni`,money(main.rows[r.horizon][flowKey]),money(reference.rows[r.horizon][flowKey])]
@@ -88,7 +91,7 @@
     y=lines(`TIR ${percent(a.irr)} rispetto al tasso ${num(r.discountRate)}%. VAN ${money(a.npv)}. ${tax?'Flussi comprensivi del beneficio fiscale ipotetico.':'Flussi dei soli risparmi energetici, senza agevolazione.'}`,L,y+23,CW,9,{color:C.muted});
     lines('Proiezione basata su ipotesi dichiarate. Installazione e manutenzione escluse dal perimetro; risultati da verificare con monitoraggio.',L,Math.max(y+13,736),CW,8,{color:C.muted});
     // 2. Configurazione, costo e grafico vettoriale.
-    newPage(r.includeTechnical ? 'Riepilogo della configurazione' : 'Configurazione / grafico del rientro');
+    newPage('Riepilogo della configurazione');
     text(`ANT ${r.line} - ${num(r.power)} kVA`,L,137,21,{bold:true});
     const dims=r.dimensions?`${r.dimensions.join(' x ')} cm`:'Non disponibili';
     const specs=[['Cabinet',r.cabinet],['Cloud acquistato',`${r.cloudYears} ${r.cloudYears===1?'anno':'anni'} / primo gratuito`],['Dimensioni',dims],['Peso',r.weight?`${num(r.weight)} kg`:'Non disponibile'],['Prelievo / FP',`${num(r.consumption)} kWh / ${num(data.factor)}`],['Prezzo iniziale',`${num(r.price)} €/kWh`]];
@@ -96,14 +99,17 @@
     const costRows=r.rows.map(row=>[row.label,row.note&&row.euros===0?row.note:money(row.euros)]);
     costRows.push(['Totale investimento / IVA esclusa',money(r.investment)]);
     table(293,['Voce della configurazione','Importo'],costRows,[355,CW-355],{rowH:23,headerH:25,size:9});
-    if (r.includeTechnical) {
-      lines(datasheet ? `Scheda tecnica del produttore: ANT ${r.line} ${num(r.power)} kVA, edizione ${datasheet.entry.year}, allegata nella pagina seguente. Configurazione e prezzi del riepilogo: listino 2026.` : `Scheda tecnica ANT ${r.line} ${num(r.power)} kVA non disponibile tra i documenti forniti. Il documento prosegue con il business plan e i riferimenti tecnici.`,L,515,CW,10,{color:C.muted});
-      newPage('Business plan / grafico del rientro');
-      text(`ANT ${r.line} - ${num(r.power)} kVA`,L,137,21,{bold:true});
-    }
-    const gt=r.includeTechnical?205:510, gl=L+53, gr=R-10, gb=r.includeTechnical?650:724;
+    let dy=486;
+    text(content.definition[0],L,dy,13,{bold:true,color:C.blue});
+    dy=lines(content.definition[1],L,dy+23,CW,9,{color:C.muted})+9;
+    for(const [title,body] of content.definitionDetails){text(title,L,dy,10,{bold:true,color:C.blue});dy=lines(body,L,dy+17,CW,8.8,{color:C.muted})+9;}
+    lines('Caso semplice del piano: FP = cosphi. Il THD non viene considerato.',L,dy+3,CW,9,{bold:true});
+    if(r.includeTechnical&&!datasheet)lines(`Scheda tecnica ANT ${r.line} ${num(r.power)} kVA non disponibile tra i documenti forniti.`,L,754,CW,8,{color:C.muted});
+    newPage('Business plan / grafico del rientro');
+    text(`ANT ${r.line} - ${num(r.power)} kVA`,L,137,21,{bold:true});
+    const gt=205, gl=L+53, gr=R-10, gb=650;
     text('Saldo cumulato dell’investimento',L,gt-23,14,{bold:true});
-    const all=[...main.rows.map(z=>z[flowKey]),...reference.rows.map(z=>z[flowKey])];let low=Math.min(0,...all),high=Math.max(0,...all);if(high===low)high=low+1;const pad=(high-low)*.05;low-=pad;high+=pad;
+    const all=[...main.rows.map(z=>z[flowKey]),...reference.rows.map(z=>z[flowKey]),...(tax?main.rows.map(z=>z.base):[])];let low=Math.min(0,...all),high=Math.max(0,...all);if(high===low)high=low+1;const pad=(high-low)*.05;low-=pad;high+=pad;
     const gx=n=>gl+n/r.horizon*(gr-gl),gy=v=>gb-(v-low)/(high-low)*(gb-gt);
     for(let i=0;i<=4;i++){const v=low+(high-low)*i/4;line(gl,gy(v),gr,gy(v));text(`${num(v/1000)}k €`,gl-8,gy(v)-5,7,{right:true,color:C.muted});}
     line(gl,gy(0),gr,gy(0),C.grey,.8,[3,3]);
@@ -113,8 +119,14 @@
       const pb=tax?scenario.paybackTax:scenario.paybackBase;
       if(pb!==null)page.drawCircle({x:gx(pb),y:H-gy(scenario.rows[pb][flowKey]),size:3,color});
     }
-    const legendTop = r.includeTechnical?690:756;
-    line(L,legendTop,L+18,legendTop,C.blue,2);text(`Stima FP ${num(data.savingPercent)}%`,L+24,legendTop-5,8,{color:C.blue});line(L+210,legendTop,L+228,legendTop,C.grey,1.2,[4,3]);text(`Media produttore ${num(data.referencePercent)}%`,L+235,legendTop-5,8,{color:C.muted});
+    if(tax)for(let i=1;i<main.rows.length;i++)line(gx(i-1),gy(main.rows[i-1].base),gx(i),gy(main.rows[i].base),C.orange,1.4,[3,3]);
+    const legendTop = 690;
+    line(L,legendTop,L+18,legendTop,C.blue,2);text(`Stima FP ${num(data.savingPercent)}%${tax?' / con iperamm.':''}`,L+24,legendTop-5,8,{color:C.blue});line(L+210,legendTop,L+228,legendTop,C.grey,1.2,[4,3]);text(`Media ${num(data.referencePercent)}%${tax?' / con iperamm.':''}`,L+235,legendTop-5,8,{color:C.muted});
+    if(tax){
+      line(L,710,L+18,710,C.orange,1.4,[3,3]);text('Stima FP / soli risparmi, senza iperammortamento',L+24,705,8,{color:C.orange});
+      text('L’apporto dell’iperammortamento',L,735,11,{bold:true,color:C.blue});
+      lines(`Beneficio fiscale nel periodo: ${money(main.tax.inHorizon)} (${r.investment?num(main.tax.inHorizon/r.investment*100):'0'}% dell’investimento). Rientro dai soli risparmi: ${year(main.paybackBase)}; con iperammortamento: ${year(main.paybackTax)}. VAN senza incentivo ${money(main.npvBase)}; con incentivo ${money(main.npvTax)}.`,L,753,CW,8.4,{color:C.muted});
+    }
     // 3. Prospetto annuale dei due scenari.
     newPage('Flussi annuali / confronto');
     text(`Orizzonte ${r.horizon} anni`,L,137,21,{bold:true});
@@ -127,21 +139,22 @@
     text('Come leggere il piano',L,137,21,{bold:true});
     const sections=[
       ['Dati e impostazioni',`Cliente: ${r.client}. Consumo ${num(r.consumption)} kWh/anno. FP/cosphi di bolletta ${num(data.factor)}; obiettivo 0,99. Prezzo iniziale ${num(r.price)} €/kWh; variazione nominale ${num(r.energyGrowth)}% annuo; tasso nominale di attualizzazione ${num(r.discountRate)}%. Orizzonte ${r.horizon} anni. Importi IVA esclusa, con IVA ipotizzata recuperabile.`],
-      ['Stima da fattore di potenza', 'Si assume che a FP = 1 il prelievo ideale sia composto da 80% energia utile e 20% perdite, e che tutta questa quota vari come 1/FP². E(f) = 0,8 + 0,2/f²; risparmio = max(0, 1 - E(0,99)/E(f)). Il dato di bolletta è assunto rappresentativo del FP, senza distinguere sfasamento e THD. Il 20% è un’ipotesi tecnica comunicata dal commerciale, non una misura dell’impianto. Prestazioni, consumi propri del dispositivo e limiti reali di compensazione richiedono verifica.'],
+      ['Stima da fattore di potenza', 'Si assume che a FP = 1 il prelievo ideale sia composto da 80% energia utile e 20% perdite, e che tutta questa quota vari come 1/FP². E(f) = 0,8 + 0,2/f²; risparmio = max(0, 1 - E(0,99)/E(f)). Si analizza il caso semplice FP = cosphi: il THD non viene considerato; il dato di bolletta rappresenta il FP. Il 20% è un’ipotesi tecnica comunicata dal commerciale, non una misura dell’impianto. Prestazioni, consumi propri del dispositivo e limiti reali di compensazione richiedono verifica.'],
       ['Riferimento del produttore', 'Lite/Industry 10%, PRO 14%: medie ponderate dichiarate dal produttore e comunicate dal commerciale. Campione, pesi e normalizzazione non sono verificati in questa app. Il riferimento resta separato dalla stima FP; i due piani usano gli stessi costi e criteri finanziari.'],
       ['Prezzo dell’energia e valore del denaro','Il prezzo futuro dipende da mercati, geopolitica, generazione, rete e contratto. La diffusione delle rinnovabili non garantisce una diminuzione della tariffa finale. L’inflazione e il prezzo specifico dell’energia sono fenomeni diversi. Il piano base mantiene il prezzo costante; l’eventuale variazione è una scelta di scenario, non una previsione. Si usano flussi nominali e un tasso nominale coerente, senza doppia correzione per inflazione. A 5 anni il VAN usa il tasso 0%.'],
       ['TIR, VAN e rientro','Il TIR annuo è il tasso che annulla il VAN dei flussi. Per flussi convenzionali, VAN > 0 e TIR > tasso richiesto indicano convenienza nello scenario. Un TIR non definibile è indicato esplicitamente. Il VAN misura euro di valore creato; il TIR una percentuale annua. Il confronto usa il beneficio fiscale solo se selezionato e lo distribuisce negli esercizi, senza sottrarlo al costo iniziale.'],
-      ['Perimetro e fiscalità',`Nel costo figurano macchina, accessori selezionati, trasporto e cloud acquistato. Il primo anno cloud è gratuito; anni aggiuntivi pagati in anticipo, senza rinnovi ipotizzati. Installazione, manutenzione, sostituzioni, finanziamenti, imposte sui risparmi e ammortamento ordinario sono esclusi. L’orizzonte non garantisce la durata del dispositivo. ${tax?`Iperammortamento ipotetico: base ${money(r.tax.eligible)}, aliquota ${num(r.tax.taxRate)}%, coefficiente ${num(r.tax.coefficient)}%, decorrenza anno ${r.tax.startYear}. Beneficio nel periodo ${money(main.tax.inHorizon)}; eventuale residuo oltre orizzonte ${money(main.tax.remaining)}. Ammissibilità di ANT, trasporto e cloud, interconnessione, capienza e procedura GSE da confermare con il consulente.`:'Iperammortamento non selezionato: nessun beneficio fiscale incluso nei flussi.'}`]
+      ['Perimetro e fiscalità',`Il costo comprende macchina, accessori, trasporto e cloud acquistato; primo anno gratuito, nessun rinnovo ipotizzato. Installazione, manutenzione, sostituzioni, finanziamenti, imposte sui risparmi e ammortamento ordinario sono esclusi. L’orizzonte è una simulazione. ${tax?`Iperammortamento 5.0: maggiorazione del costo deducibile ai fini delle imposte sui redditi, ripartita negli esercizi. Scaglioni: 180% fino a 2,5 milioni, 100% oltre 2,5 e fino a 10 milioni, 50% oltre 10 e fino a 20 milioni. Sulla base ammissibile di ${money(r.tax.eligible)}, con gli altri investimenti dichiarati, la deduzione aggiuntiva è ${money(main.tax.deduction)}. Aliquota fiscale ${num(r.tax.taxRate)}%: beneficio teorico ${money(main.tax.benefit)}, di cui ${money(main.tax.inHorizon)} nei ${r.horizon} anni e ${money(main.tax.remaining)} successivamente. Coefficiente ${num(r.tax.coefficient)}%, prima quota dimezzata; decorrenza anno ${r.tax.startYear}. Il recupero avviene tramite minori imposte negli anni indicati. Il piano confronta il rientro con i soli risparmi e con il beneficio aggiuntivo, lasciando invariato l’esborso iniziale. Ammissibilità di ANT, trasporto e cloud, interconnessione, capienza e procedura GSE richiedono conferma del consulente.`:'Iperammortamento non selezionato: nessun beneficio fiscale incluso nei flussi.'}`]
+
     ];
     let yy=181;for(const [title,body] of sections){text(title,L,yy,10,{bold:true,color:C.blue});yy=lines(body,L,yy+17,CW,8.4,{color:C.muted})+15;}
     yy=lines('Riferimenti metodologici: Reserve Bank of Australia, Firms’ Investment Decisions and Interest Rates; NIST Handbook 135, Life-Cycle Costing Manual. Fiscalità: MIMIT, Nuovo Piano Transizione 5.0 - Iperammortamento 2026.',L,yy,CW,7.4,{color:C.muted});
     if(yy>770)throw new Error('Contenuto del report troppo lungo per il formato previsto');
     // Documento completo: riepilogo, scheda originale del modello, piano, riferimenti.
     const originalSheets = new Set();
+    const summary=pdf.getPages()[1]; pdf.removePage(1); pdf.insertPage(0,summary);
     if (r.includeTechnical) {
-      const summary=pdf.getPages()[1]; pdf.removePage(1); pdf.insertPage(0,summary);
       if (datasheet) {
-        const source=await PDFDocument.load(datasheet.bytes);
+        const source=await PDFDocument.load(await branding.datasheet(datasheet));
         if(source.getPageCount()!==datasheet.entry.pages)throw new Error('Scheda tecnica non coerente con il catalogo documenti');
         const embedded=await pdf.embedPages(source.getPages());
         embedded.forEach((sheet,i)=>{
