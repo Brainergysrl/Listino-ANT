@@ -91,7 +91,7 @@
     text(`ANT ${r.line} - ${num(r.power)} kVA`,L,summaryClientBottom+6,19,{bold:true});
     const summaryShift=summaryClientBottom-130;
     const dims=r.dimensions?`${r.dimensions.join(' x ')} cm`:'Non disponibili';
-    const specs=[['Cabinet',r.cabinet],['Cloud acquistato',`${r.cloudYears} ${r.cloudYears===1?'anno':'anni'} / primo gratuito`],['Dimensioni',dims],['Peso',r.weight?`${num(r.weight)} kg`:'Non disponibile'],['Prelievo / FP',`${num(r.consumption)} kWh / ${num(data.factor)}`],['Prezzo iniziale',`${num(r.price)} €/kWh`]];
+    const specs=[['Cabinet / ambiente',`${r.cabinet}${r.sizing?.environmentLabel?' · '+r.sizing.environmentLabel:''}`],['Cloud acquistato',`${r.cloudYears} ${r.cloudYears===1?'anno':'anni'} / primo gratuito`],['Dimensioni',dims],['Peso',r.weight?`${num(r.weight)} kg`:'Non disponibile'],['Prelievo / FP',`${num(r.consumption)} kWh / ${num(data.factor)}`],['Prezzo iniziale',`${num(r.price)} €/kWh`]];
     let sy=175+summaryShift;for(let i=0;i<specs.length;i++){const col=i%2;const yy=sy+Math.floor(i/2)*35;text(specs[i][0],L+col*265,yy,8,{color:C.muted});text(specs[i][1],L+col*265,yy+12,10,{bold:true});}
     const costRows=r.rows.map(row=>[row.label,row.note&&row.euros===0?row.note:money(row.euros)]);
     costRows.push(['Totale investimento / IVA esclusa',money(r.investment)]);

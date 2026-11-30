@@ -19,7 +19,7 @@
   <script src="calculator.js?v=07194e347bf2" defer></script>
   <link rel="stylesheet" href="business.css?v=f3b91576c8d9">
   <link rel="stylesheet" href="sizing.css?v=c19838b58bbd">
-  <script src="sizing-math.js?v=9f285489d56f" defer></script>
+  <script src="sizing-math.js?v=9ea256563bcc" defer></script>
   <script src="business-math.js?v=a73ae79d9237" defer></script>
   <script src="vendor/pdf-lib.min.js?v=0f9a5cad0794" defer></script>
   <script src="report-assets.js?v=c310ee65227f" defer></script>
@@ -28,11 +28,11 @@
   <script src="pdf-branding.js?v=d5eddabbd329" defer></script>
   <script src="technical-report.js?v=f9cb4b70410d" defer></script>
   <script src="datasheets.js?v=876e1aeb79d8" defer></script>
-  <script src="summary-report.js?v=ede1e063b6f7" defer></script>
-  <script src="business-report.js?v=f8a7ce213cc5" defer></script>
+  <script src="summary-report.js?v=1e651d14d1d0" defer></script>
+  <script src="business-report.js?v=b0ec430514a8" defer></script>
   <script src="business.js?v=a54363b371a8" defer></script>
   <script src="app.js?v=2963de49281d" defer></script>
-  <script src="sizing.js?v=b614ace0e785" defer></script>
+  <script src="sizing.js?v=86bd61054eab" defer></script>
   <script src="technical-context.js?v=da506cc98037" defer></script>
 </head>
 <body>
@@ -52,6 +52,7 @@
         <div class="sizing-grid">
           <div class="sizing-field sizing-client"><label for="sizing-client">Ragione sociale del cliente</label><input id="sizing-client" maxlength="120" autocomplete="organization" placeholder="Ragione sociale" required></div>
           <div class="sizing-field"><label for="sizing-supply">Tipologia di fornitura</label><select id="sizing-supply"><option value="BT">Bassa tensione</option><option value="MT">Media tensione</option><option value="AT">Alta tensione</option></select></div>
+          <div class="sizing-field"><label for="sizing-environment">Ambiente</label><select id="sizing-environment"><option value="normal">Normali</option><option value="fire">Rischio incendio</option><option value="dust">Polvere e schizzi</option></select><p class="help">Cabinet proposto in base all’ambiente; idoneità dell’installazione da verificare con il tecnico.</p></div>
           <div class="sizing-field"><label for="sizing-committed">Potenza impegnata · kW</label><input id="sizing-committed" inputmode="decimal" placeholder="Es. 200" required></div>
           <div class="sizing-field" id="sizing-transformer-wrap" hidden><label for="sizing-transformer">Potenza del trasformatore · kVA</label><input id="sizing-transformer" inputmode="decimal" placeholder="Es. 630"></div>
           <div class="sizing-field"><label for="sizing-breaker">Portata interruttore generale · A</label><input id="sizing-breaker" inputmode="decimal" placeholder="Es. 1.000 → scrivi 1000" required><p class="help">Portata dell’interruttore sul lato di installazione di ANT.</p></div>

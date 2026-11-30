@@ -16,3 +16,6 @@ test('Energie vuote, nulle e negative rifiutate; nessun falso cosphi unitario',(
 test('Il dimensionamento richiede tutti i dati visibili validi',()=>{for(const patch of [{client:''},{supply:'XX'},{committed:0},{committed:-1},{breaker:0},{factor:0},{factor:1.01},{pvPower:null},{pvPower:0}])assert.throws(()=>run(patch));});
 test('Parser italiano: accetta virgola/punto decimale, rifiuta separatori ambigui',()=>{assert.equal(M.parse(' 0,85 '),.85);assert.equal(M.parse('437.5'),437.5);for(const s of ['', ' ', '1.000,0','10kW','-2','NaN'])assert.equal(M.parse(s),null);});
 test('Il catalogo deve essere verificato',()=>{assert.throws(()=>M.calculate(base,{...catalogue,verified:false}));});
+
+test('Ambiente: cabinet automatico e contesto trasferito al piano',()=>{for(const [environment,cabinet,label] of [['normal','IP21','Normali'],['fire','IP54','Rischio incendio'],['dust','IP65','Polvere e schizzi']]){const r=run({environment});assert.equal(r.cabinet,cabinet);assert.equal(r.input.environmentLabel,label);assert.equal(r.product.power,500);}});
+test('Ambiente predefinito normale; scelta sconosciuta rifiutata',()=>{assert.equal(run({}).cabinet,'IP21');assert.throws(()=>run({environment:'IP61'}));});

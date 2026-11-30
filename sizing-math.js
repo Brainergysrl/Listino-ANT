@@ -1,6 +1,8 @@
 /* Predimensionamento commerciale secondo il criterio indicato da Brainergy. */
 (function(root){
  'use strict';
+ const environments={normal:{label:'Normali',cabinet:'IP21'},fire:{label:'Rischio incendio',cabinet:'IP54'},dust:{label:'Polvere e schizzi',cabinet:'IP65'}};
+ function environmentChoice(value='normal'){if(!Object.hasOwn(environments,value))throw new RangeError('Ambiente non valido');return environments[value];}
  const breakerSizes=[16,20,25,32,40,50,63,80,100,125,160,200,250,320,400,500,630,800,1000,1250,1600,2000,2500,3200,4000,5000,6300];
  const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
  function parse(value){const s=String(value).trim();return /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s)?Number(s.replace(',','.')):null;}
@@ -10,6 +12,8 @@
  }
  function calculate(input,catalogue){
   const {client,supply,committed,transformer,pv,pvPower,breaker,factor}=input;
+  const environment=input.environment||'normal',choice=environmentChoice(environment);
+  const context={...input,client:typeof client==='string'?client.trim():client,environment,environmentLabel:choice.label};
   if(typeof client!=='string'||!client.trim()||!['BT','MT','AT'].includes(supply)||!positive(committed)||!positive(breaker)||!positive(factor)||factor>1||((supply==='MT'||supply==='AT')&&!positive(transformer))||(pv&&!positive(pvPower)))throw new RangeError('Completa i dati del dimensionamento');
   if(!catalogue?.verified)throw new Error('Catalogo non verificato');
   const totalKw=committed+(pv?pvPower:0),requiredKva=totalKw/.8;
@@ -17,10 +21,10 @@
   const requirePro=factor<.85;
   const available=catalogue.products.filter(p=>requirePro?p.line==='PRO':p.line!=='PRO').sort((a,b)=>a.power-b.power);
   const product=available.find(p=>p.power+1e-9>=requiredKva)||null;
-  if(!product)return {input:{...input,client:client.trim()},totalKw,requiredKva,requirePro,product:null,outOfRange:true};
+  if(!product)return {input:context,totalKw,requiredKva,requirePro,cabinet:choice.cabinet,product:null,outOfRange:true};
   const antCurrent=product.power*1.7;
   const breakerLimit=[...breakerSizes].reverse().find(a=>a<=antCurrent)||null;
-  return {input:{...input,client:client.trim()},totalKw,requiredKva,requirePro,product,outOfRange:false,antCurrent,breakerLimit,breakerWarning:breaker>antCurrent,proMinimum:requirePro&&requiredKva<available[0].power,transformerWarning:supply!=='BT'&&requiredKva>transformer};
+  return {input:context,totalKw,requiredKva,requirePro,cabinet:choice.cabinet,product,outOfRange:false,antCurrent,breakerLimit,breakerWarning:breaker>antCurrent,proMinimum:requirePro&&requiredKva<available[0].power,transformerWarning:supply!=='BT'&&requiredKva>transformer};
  }
- const api={parse,factorFromEnergy,calculate,breakerSizes};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ANTSizingMath=api;
+ const api={parse,factorFromEnergy,calculate,breakerSizes,environmentChoice};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ANTSizingMath=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

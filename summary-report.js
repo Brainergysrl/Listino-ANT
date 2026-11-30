@@ -40,7 +40,7 @@
     text(`ANT ${result.line} - ${fmt(result.power)} kVA`,L,cursor,19,{bold:true});
     cursor+=29;
     text(`Data: ${options.date || new Date().toLocaleDateString('it-IT')}`,L,cursor,8,{muted:true});cursor+=22;
-    const specs=[['Dimensioni',result.product.dimensionsCm?result.product.dimensionsCm.join(' × ')+' cm':'Non disponibili'],['Peso',Number.isFinite(result.product.weightKg)?fmt(result.product.weightKg)+' kg':'Non disponibile'],['Cabinet',options.cabinet || result.rows.find(r=>r.key==='cabinet')?.label || 'IP21'],['Cloud',`${options.years || 1} ${options.years>1?'anni':'anno'} / primo incluso`]];
+    const specs=[['Dimensioni',result.product.dimensionsCm?result.product.dimensionsCm.join(' × ')+' cm':'Non disponibili'],['Peso',Number.isFinite(result.product.weightKg)?fmt(result.product.weightKg)+' kg':'Non disponibile'],['Cabinet / ambiente',`${options.cabinet || result.rows.find(r=>r.key==='cabinet')?.label || 'IP21'}${options.sizing?.environmentLabel?' · '+options.sizing.environmentLabel:''}`],['Cloud',`${options.years || 1} ${options.years>1?'anni':'anno'} / primo incluso`]];
     specs.forEach(([label,value],i)=>{const x=L+(i%2)*265,y=cursor+Math.floor(i/2)*27;text(label,x,y,7.5,{muted:true});text(value,x,y+11,9.5,{bold:true});});cursor+=60;
     const supply={BT:'Bassa tensione',MT:'Media tensione',AT:'Alta tensione'},z=options.sizing;
     const data=z?[
