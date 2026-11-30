@@ -9,6 +9,7 @@
   const yearText = v => v === null ? `Oltre ${$('bp-horizon').value} anni` : v === 0 ? 'Anno 0' : `Anno ${v}`;
   let selected = null, selectionKey = '', quoteKey = '', eligibleAuto = true, lastPlan = null;
   const panel = $('business-plan');
+  let sizingContext = null;
   let pdfBusy = false;
   const pdfButtons = [$('bp-print'), $('bp-print-complete')];
   function number(id, errors, label, min = 0, max = 1e12, optional = false) {
@@ -86,6 +87,7 @@
       client, date: new Date().toLocaleDateString('it-IT'), line: selected.line, power: selected.power,
       cabinet: $('cabinet').value, cloudYears: Number($('years').value), dimensions: selected.product?.dimensionsCm,
       weight: selected.product?.weightKg, investment, consumption, price, energyGrowth, horizon, discountRate,
+      sizing: sizingContext,
       rows: [...selected.rows.filter(row => row.cents !== null).map(row => ({ ...row, euros: row.cents / 100 })), ...(hasMissing ? [{ label: `Voci quotate: ${selected.missing.join(', ')}`, euros: quotes }] : [])], tax
     };
     lastPlan = comparison;
@@ -232,6 +234,14 @@
     $('bp-cloud-note').textContent = cloudCost === 0 ? 'Cloud: primo anno gratuito. Nessun costo cloud o rinnovo incluso nel piano.' : `Cloud acquistato: ${eur(cloudCost)} per ${Number($('years').value) - 1} anni aggiuntivi. Fatturato e pagato con ANT, incluso nell’investimento e nella base fiscale ipotizzata. Nessun rinnovo successivo incluso.`;
     invalidate();
     if (!panel.hidden) $('bp-inputs').open = true;
+  });
+  document.addEventListener('ant:sizing', event => {
+    sizingContext = { ...event.detail };
+    $('bp-client').value = sizingContext.client;
+    $('bp-cosphi').value = String(sizingContext.factor).replace('.', ',');
+    $('bp-kwh').value = sizingContext.activeEnergy === null ? '' : String(sizingContext.activeEnergy);
+    for (const id of ['bp-client', 'bp-cosphi', 'bp-kwh']) $(id).removeAttribute('aria-invalid');
+    invalidate();
   });
   $('bp-form').addEventListener('submit', event => {
     event.preventDefault();

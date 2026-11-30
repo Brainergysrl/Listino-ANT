@@ -18,6 +18,8 @@
   <script src="catalogue.js?v=6c5e0bcfbfb0" defer></script>
   <script src="calculator.js?v=07194e347bf2" defer></script>
   <link rel="stylesheet" href="business.css?v=f3b91576c8d9">
+  <link rel="stylesheet" href="sizing.css?v=c19838b58bbd">
+  <script src="sizing-math.js?v=9f285489d56f" defer></script>
   <script src="business-math.js?v=a73ae79d9237" defer></script>
   <script src="vendor/pdf-lib.min.js?v=0f9a5cad0794" defer></script>
   <script src="report-assets.js?v=c310ee65227f" defer></script>
@@ -26,9 +28,10 @@
   <script src="technical-report.js?v=d34132151b4b" defer></script>
   <script src="datasheets.js?v=876e1aeb79d8" defer></script>
   <script src="summary-report.js?v=20792b2fd372" defer></script>
-  <script src="business-report.js?v=c2d1004c3f9e" defer></script>
-  <script src="business.js?v=18856b7b902b" defer></script>
+  <script src="business-report.js?v=a5acd091f4fd" defer></script>
+  <script src="business.js?v=a54363b371a8" defer></script>
   <script src="app.js?v=9a8ab2189fe5" defer></script>
+  <script src="sizing.js?v=b614ace0e785" defer></script>
   <script src="technical-context.js?v=da506cc98037" defer></script>
 </head>
 <body>
@@ -42,7 +45,29 @@
       <a id="technical-link" class="page-button" href="valutazioni.html" target="_blank">Riferimenti tecnici <span aria-hidden="true">→</span></a>
       <aside class="source-alert" id="source-alert" hidden><strong>Listini PDF non disponibili</strong><span>Prototipo: prezzi e tagli da verificare. Non utilizzare come preventivo.</span></aside>
     </section>
-    <div class="workspace">
+    <section class="sizing" aria-labelledby="sizing-title">
+      <div class="sizing-heading"><h2 id="sizing-title">Dimensiona il tuo ANT.</h2><p>Inserisci i dati della fornitura per proporre il modello. Potrai poi modificare tutte le opzioni nel configuratore.</p></div>
+      <form id="sizing-form" novalidate>
+        <div class="sizing-grid">
+          <div class="sizing-field sizing-client"><label for="sizing-client">Ragione sociale del cliente</label><input id="sizing-client" maxlength="120" autocomplete="organization" placeholder="Ragione sociale" required></div>
+          <div class="sizing-field"><label for="sizing-supply">Tipologia di fornitura</label><select id="sizing-supply"><option value="BT">Bassa tensione</option><option value="MT">Media tensione</option><option value="AT">Alta tensione</option></select></div>
+          <div class="sizing-field"><label for="sizing-committed">Potenza impegnata · kW</label><input id="sizing-committed" inputmode="decimal" placeholder="Es. 200" required></div>
+          <div class="sizing-field" id="sizing-transformer-wrap" hidden><label for="sizing-transformer">Potenza del trasformatore · kVA</label><input id="sizing-transformer" inputmode="decimal" placeholder="Es. 630"></div>
+          <div class="sizing-field"><label for="sizing-breaker">Portata interruttore generale · A</label><input id="sizing-breaker" inputmode="decimal" placeholder="Es. 1.000 → scrivi 1000" required><p class="help">Portata dell’interruttore sul lato di installazione di ANT.</p></div>
+          <div class="sizing-field"><label for="sizing-factor">Fattore di potenza / cosphi</label><div class="sizing-factor-row"><input id="sizing-factor" inputmode="decimal" placeholder="Es. 0,90" required><button type="button" class="page-button" id="sizing-factor-toggle" aria-expanded="false" aria-controls="sizing-energy">Calcola</button></div><p class="help" id="sizing-factor-help">Se il dato manca in bolletta, premi “Calcola”.</p></div>
+          <div class="sizing-energy" id="sizing-energy" hidden>
+            <div class="sizing-field"><label for="sizing-active">Energia attiva annua · kWh</label><input id="sizing-active" inputmode="decimal" placeholder="Es. 610000"></div>
+            <div class="sizing-field"><label for="sizing-reactive">Energia reattiva annua · kvarh</label><input id="sizing-reactive" inputmode="decimal" placeholder="Es. 300000"></div>
+            <p class="help" id="sizing-energy-note" role="status">Usa attiva e reattiva dello stesso anno e dello stesso perimetro di prelievo. Cosphi = attiva / √(attiva² + reattiva²), nel caso semplificato senza THD. È una stima annua, da verificare sui carichi.</p>
+          </div>
+          <div class="sizing-pv"><label><input id="sizing-pv" type="checkbox"> Impianto FTV</label><div class="sizing-field" id="sizing-pv-wrap" hidden><label for="sizing-pv-power">Potenza fotovoltaica · kWp</label><input id="sizing-pv-power" inputmode="decimal" placeholder="Es. 150"></div></div>
+        </div>
+        <div class="sizing-actions"><button class="page-button" id="sizing-submit" type="submit" disabled>Dimensiona <span aria-hidden="true">→</span></button><p>Compila tutti i campi richiesti. Numeri senza separatori delle migliaia; virgola o punto per i decimali.<br>Predimensionamento commerciale: (kW impegnati + kWp FTV) / 0,8. Verifica tecnica necessaria su impianto, flussi e protezioni.</p></div>
+        <p class="sizing-status" id="sizing-status" role="status">Completa i dati per attivare il dimensionamento.</p>
+      </form>
+      <div class="sizing-result" id="sizing-result" role="status" hidden></div>
+    </section>
+    <div class="workspace" id="configuratore">
       <form id="config" class="config" aria-label="Configurazione ANT">
         <section class="field-row">
           <div class="field-heading"><span class="step">01</span><div><h2>Potenza</h2><p>La potenza nominale del tuo ANT.</p></div></div>
@@ -69,6 +94,7 @@
       <aside class="summary" aria-labelledby="summary-heading">
         <div class="summary-top"><h2 id="summary-heading">Riepilogo</h2><span>IVA esclusa</span></div>
         <div class="product"><div class="product-info"><h3>ANT <span id="line-name">PRO</span></h3><p id="power-summary">400 <span>kVA</span></p><small id="product-dimensions">Dimensioni: 90 × 120 × 190 cm</small><small id="product-weight">Peso: 1.420 kg</small></div><figure class="product-visual"><img id="product-photo" src="assets/ant-pro.png" width="557" height="929" alt="ANT PRO, foto dal listino" decoding="async"><figcaption>Foto indicativa di linea</figcaption></figure></div>
+        <p id="sizing-protection" class="help" role="status" hidden></p>
         <div id="pricing" aria-live="polite" aria-atomic="true"><div class="price-heading"><span id="total-label">Importo parziale</span><strong id="total">0,00 €</strong></div><button id="download-datasheet" type="button" class="print-button datasheet-button">Scarica scheda tecnica <span aria-hidden="true">↓</span></button><p id="datasheet-status" class="help" role="status"></p><p class="price-caption" id="line-note">Listini 2026 · Rev. 1</p><p class="price-caption" id="total-caption">Somma delle sole voci con prezzo noto.</p><dl id="breakdown"></dl><div class="quote-warning" id="quote-warning"><strong>Totale non determinabile</strong><p id="missing"></p></div></div>
         <button id="open-business" type="button" class="print-button bp-open">Genera business plan <span aria-hidden="true">→</span></button>
         <button id="print" type="button" class="print-button">PDF Riepilogo <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg></button>

@@ -124,7 +124,7 @@ Pulsante “Genera PDF del piano”: 5 pagine A4 con loghi ANT/Brainergy, client
 
 Verifica caso iniziale senza incentivo, 20 anni, prezzo costante: investimento 78.500 €, stima FP 16,893615% / 103.051,0538 kWh / 30.915,3161 € primo anno / TIR 39,330764% / VAN a 0% 539.806,32 €; riferimento 14% / 85.400 kWh / 25.620 € / TIR 32,519970% / VAN 433.900 €. Rientro fine anno 3 vs 4. Se agevolazione selezionata sulla base 78.500 € comprensiva di trasporto, beneficio aggiuntivo teorico 33.912 € con aliquota 24% e maggiorazione 180%, distribuito negli esercizi.
 
-Test aggiornati: 59 complessivi, inclusa costruzione del PDF e apertura di cinque pagine dal documento prodotto, oltre a TIR/VAN, variazioni nominali positive/negative, scaglioni e trasporto, residui fiscali, null/zero, durate, FP e confronto.
+Test aggiornati: 73 complessivi, inclusa costruzione del PDF e apertura di cinque pagine dal documento prodotto, oltre a TIR/VAN, variazioni nominali positive/negative, scaglioni e trasporto, residui fiscali, null/zero, durate, FP e confronto.
 
 
 ### Riferimenti tecnici e allegato PDF
@@ -158,3 +158,16 @@ Verifica: tutti i 29 PDF decodificati corrispondono agli hash originali e sono l
 Il pulsante «PDF Riepilogo» genera e scarica direttamente un documento di una pagina con loghi, configurazione e dettaglio IVA esclusa, con importo parziale e voci da quotare se necessario. «Scarica scheda tecnica», sotto al prezzo, scarica il PDF del modello selezionato con intestazione Brainergy; è disabilitato per le schede mancanti. La spiegazione del metodo del business plan è collocata sotto al modello nella colonna sinistra; la didascalia del PDF completo riunisce le informazioni sugli allegati.
 
 I PDF riportano i recapiti Brainergy dell’intestazione condivisa (`pdf-branding.js`). Anche le schede tecniche scaricate e allegate includono una testata bianca nella fascia di linea; i documenti originali incorporati nel catalogo restano invariati. «Cos’è ANT» e i relativi sottoparagrafi si trovano nel riepilogo iniziale, mentre l’allegato tecnico occupa quattro pagine. Il piano semplice occupa cinque pagine; quello completo dieci con scheda o nove senza scheda. Con l’iperammortamento selezionato, tabella e grafico confrontano recupero con e senza beneficio fiscale; «Perimetro e fiscalità» spiega maggiorazione, imposte risparmiate e fruizione nel tempo. Il caso di calcolo è esplicitamente FP = cosphi, senza THD. Fonte fiscale: pagina MIMIT Nuovo Piano Transizione 5.0, consultata il 30/11/2026.
+
+
+### Predimensionamento ANT
+
+La sezione iniziale raccoglie ragione sociale, fornitura BT/MT/AT, kW impegnati, trasformatore kVA per MT/AT, impianto FTV e kWp, portata del generale in A e FP/cosphi. Il pulsante «Calcola» accanto al fattore apre attiva e reattiva annue (kWh/kvarh): il valore è attiva / hypot(attiva, reattiva), nel caso semplificato senza THD, con dati riferiti allo stesso anno/perimetro. Il FP esatto derivato è conservato in memoria e trasferito al piano. Reattiva zero è valida; attiva zero, dati mancanti o negativi non producono risultati.
+
+«Dimensiona» si abilita con i dati validi. Criterio richiesto: (potenza impegnata kW + potenza FTV kWp, se selezionata) / 0,8, quindi primo taglio di catalogo sufficiente per eccesso. Il FP decide solo la linea: sotto 0,85 PRO, altrimenti Lite/Industry. Se occorre PRO sotto 150 kVA si propone PRO 150 con nota, rispettando l’indisponibilità PRO dei tagli Lite. Il trasformatore è un dato di confronto, non modifica il criterio; richiesta oltre trasformatore segnalata. Oltre il massimo di catalogo nessun prodotto viene applicato e la configurazione corrente resta invariata.
+
+Portata ANT commerciale ipotizzata = kVA × 1,7. Se il generale è superiore, il confronto propone la taglia orientativa più vicina per difetto nella serie esplicita in `sizing-math.js`, senza superare la portata ANT. Non si usa «almeno», che descriverebbe un limite inferiore. La scelta effettiva e la taratura richiedono verifica del tecnico con carichi, cavi e protezioni (criterio di coordinamento: Schneider Electric Electrical Installation Guide, Practical values for a protective scheme). Le taglie commerciali dipendono dal dispositivo; il coefficiente 1,7 e il criterio FTV sono assunzioni commerciali fornite, non specifiche trascritte dalle schede tecniche.
+
+Il modello viene applicato al configuratore esistente; cabinet, cloud e altre opzioni restano modificabili. Un avviso distingue le modifiche manuali dalla proposta iniziale e aggiorna il confronto delle portate sul modello attuale. Cliente e FP passano al piano; il consumo annuo passa solo se acquisito con il calcolo da energie, altrimenti viene lasciato da compilare (nessun riuso del consumo del precedente esempio). I dati iniziali di fornitura sono riportati nel metodo del PDF, distinguendo proposta e configurazione finale. Nessuna persistenza o invio dati esterno.
+
+Verifiche: 73 test complessivi, flusso browser BT/MT, FTV condizionale, dati mancanti, cosphi da energie, PRO minimo, fuori catalogo, modifica manuale, passaggio al piano e PDF reale. Desktop 1440 px e mobile 390 px senza overflow orizzontale.
