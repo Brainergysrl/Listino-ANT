@@ -2,6 +2,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const branding = node ? require('./pdf-branding.js') : root.ANTPDFBranding;
+  const layout = node ? require('./pdf-layout.js') : root.ANTPDFLayout;
   const lib = node ? require('./vendor/pdf-lib.min.js') : root.PDFLib;
   const content = node ? require('./technical-content.js') : root.ANTTechnicalContent;
   const clean = v => String(v ?? '').replace(/φ/g, 'phi').replace(/→/g, ' -> ').replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/−/g, '-').replace(/\u202f|\u00a0/g, ' ');
@@ -16,9 +17,9 @@
     const W=595.28,H=841.89,L=42,R=W-42; let page,y;
     function text(v,x,top,size=10,color=ink,font=regular) {page.drawText(clean(v),{x,y:H-top-size,size,color,font});}
     function line(x1,t1,x2,t2,color=light,width=.7) {page.drawLine({start:{x:x1,y:H-t1},end:{x:x2,y:H-t2},color,thickness:width});}
-    function wrap(v,top,size=10,color=grey) {let t=top; for(const para of clean(v).split('\n')) {let row='';for(const word of para.split(/\s+/)){const next=row?row+' '+word:word;if(regular.widthOfTextAtSize(next,size)>R-L && row){text(row,L,t,size,color);t+=size*1.5;row=word;}else row=next;}if(row){text(row,L,t,size,color);t+=size*1.5;}}return t;}
+    function wrap(v,top,size=10,color=grey,justify=true) {return layout.paragraph(page,clean(v),{x:L,top,width:R-L,size,font:regular,color,height:H,justify});}
     function image(img,x,top,w,h){const scale=Math.min(w/img.width,h/img.height);page.drawImage(img,{x,y:H-top-img.height*scale,width:img.width*scale,height:img.height*scale});}
-    function next(title){page=doc.addPage([W,H]);branding.header(page,{regular,ant,brain});line(L,96,R,96);text('RIFERIMENTI TECNICI / ANT',L,109,9,blue,bold);y=134;if(input.client)y=wrap(input.client,y,13,ink)+7;text(title,L,y,20,ink,bold);y+=40;}
+    function next(title){page=doc.addPage([W,H]);branding.header(page,{regular,ant,brain});line(L,96,R,96);text('RIFERIMENTI TECNICI / ANT',L,109,9,blue,bold);y=134;if(input.client)y=wrap(input.client,y,13,ink,false)+7;text(title,L,y,20,ink,bold);y+=40;}
     function section(title,body,compact=false){text(title,L,y,compact?10.5:12,blue,bold);y=wrap(body,y+(compact?18:23),compact?9:10)+(compact?10:17);if(y>777)throw new Error('Pagina tecnica troppo lunga');}
     next('Fenomeni di power quality');
     for(let i=0;i<3;i++) section(content.phenomena[i][0], `${content.phenomena[i][1]}\nIntervento ANT. ${content.interventions[i]}`);

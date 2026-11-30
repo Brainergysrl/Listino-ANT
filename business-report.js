@@ -6,6 +6,7 @@
   const content = isNode ? require('./technical-content.js') : root.ANTTechnicalContent;
   const sheets = isNode ? require('./datasheets.js') : root.ANTDatasheets;
   const branding = isNode ? require('./pdf-branding.js') : root.ANTPDFBranding;
+  const layout = isNode ? require('./pdf-layout.js') : root.ANTPDFLayout;
   const lib = isNode ? require('./vendor/pdf-lib.min.js') : root.PDFLib;
   const num = v => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2, useGrouping: true }).format(v);
   const money = v => `${num(v)} €`;
@@ -29,20 +30,10 @@
     function text(value, x, top, size=10, options={}) {
       const font = options.bold ? bold : regular;
       const str = clean(value); const width = font.widthOfTextAtSize(str, size);
-      page.drawText(str, { x: options.right ? x-width : x, y: H-top-size, size, font, color: options.color || C.ink });
+      page.drawText(str, { x: options.right ? x-width : options.center ? x-width/2 : x, y: H-top-size, size, font, color: options.color || C.ink });
     }
     function lines(value, x, top, width, size=9, options={}) {
-      const font = options.bold ? bold : regular;
-      let y=top;
-      for (const para of clean(value).split('\n')) {
-        let line='';
-        for (const word of para.split(/\s+/)) {
-          const next = line ? `${line} ${word}` : word;
-          if (font.widthOfTextAtSize(next,size)>width && line) {text(line,x,y,size,options);y+=size*1.5;line=word;} else line=next;
-        }
-        if (line) {text(line,x,y,size,options);y+=size*1.5;}
-      }
-      return y;
+      return layout.paragraph(page,clean(value),{x,top,width,size,font:options.bold?bold:regular,color:options.color||C.ink,height:H,justify:options.justify??!options.bold});
     }
     function line(x1,top1,x2,top2,color=C.line,thickness=.7,dashArray) {page.drawLine({start:{x:x1,y:H-top1},end:{x:x2,y:H-top2},color,thickness,...(dashArray?{dashArray}: {})});}
     function box(x,top,width,height,color=C.paper) {page.drawRectangle({x,y:H-top-height,width,height,color});}
@@ -53,13 +44,16 @@
     }
     function table(top, headers, rows, widths, opts={}) {
       const rowH=opts.rowH||27, headerH=opts.headerH||32, primary=opts.primaryColumns||[1];let x=L;
-      headers.forEach((h,i)=>{box(x,top,widths[i],headerH,primary.includes(i)?C.pale:C.paper);lines(h,x+9,top+8,widths[i]-18,8,{bold:true,color:primary.includes(i)?C.blue:C.muted});x+=widths[i];});
+      headers.forEach((h,i)=>{box(x,top,widths[i],headerH,primary.includes(i)?C.pale:C.paper);
+        const color=primary.includes(i)?C.blue:C.muted;
+        if(opts.centerHeaders){const rows=String(h).split('\n');rows.forEach((label,j)=>text(label,x+widths[i]/2,top+(headerH-rows.length*11)/2+j*11,Math.min(8,(widths[i]-8)/bold.widthOfTextAtSize(clean(label),1)),{bold:true,color,center:true}));}
+        else lines(h,x+9,top+8,widths[i]-18,8,{bold:true,color,justify:false});x+=widths[i];});
       let y=top+headerH;
       for(const row of rows){x=L;
         row.forEach((value,i)=>{if(primary.includes(i))box(x,y,widths[i],rowH,C.pale);else if(opts.stripe&&Math.round((y-top-headerH)/rowH)%2===0)box(x,y,widths[i],rowH,C.paper);
           const fontSize=opts.size||9;const isRight=opts.numeric&&i>0;
           if(isRight) text(value,x+widths[i]-8,y+8,fontSize,{right:true,bold:primary.includes(i),color:primary.includes(i)?C.blue:C.ink});
-          else lines(value,x+9,y+8,widths[i]-18,fontSize,{bold:primary.includes(i),color:primary.includes(i)?C.blue:C.ink});x+=widths[i];});
+          else lines(value,x+9,y+8,widths[i]-18,fontSize,{bold:primary.includes(i),color:primary.includes(i)?C.blue:C.ink,justify:false});x+=widths[i];});
         line(L,y+rowH,R,y+rowH);y+=rowH;
       }return y;
     }
@@ -83,28 +77,36 @@
       ['Rientro / soli risparmi energetici',year(main.paybackBase),year(reference.paybackBase)],
       ...(tax ? [['Rientro / con iperammortamento',year(main.paybackTax),year(reference.paybackTax)],['Beneficio fiscale nel periodo',money(main.tax.inHorizon),money(reference.tax.inHorizon)]] : []),
       ['TIR annuo',percent(a.irr),percent(b.irr)],
-      [`VAN / tasso ${num(r.discountRate)}%`,money(a.npv),money(b.npv)],
+      ['VAN / investimento iniziale (%)',percent(layout.npvRatio(a.npv,r.investment)),percent(layout.npvRatio(b.npv,r.investment))],
       [`Saldo cumulato a ${r.horizon} anni`,money(main.rows[r.horizon][flowKey]),money(reference.rows[r.horizon][flowKey])]
     ];
     const bottom=table(top,['Indicatore','Stima da FP / principale',`Media ${num(data.referencePercent)}% / confronto`],rows,[205,155,CW-360]);
     let y=bottom+18;text(a.title,L,y,13,{bold:true,color:a.code==='favourable'?C.green:C.ink});
-    y=lines(`TIR ${percent(a.irr)} rispetto al tasso ${num(r.discountRate)}%. VAN ${money(a.npv)}. ${tax?'Flussi comprensivi del beneficio fiscale ipotetico.':'Flussi dei soli risparmi energetici, senza agevolazione.'}`,L,y+23,CW,9,{color:C.muted});
+    y=lines(`TIR ${percent(a.irr)} rispetto al tasso ${num(r.discountRate)}%. VAN ${money(a.npv)}, pari al ${percent(layout.npvRatio(a.npv,r.investment))} dell’investimento iniziale. ${tax?'Flussi comprensivi del beneficio fiscale ipotetico.':'Flussi dei soli risparmi energetici, senza agevolazione.'}`,L,y+23,CW,9,{color:C.muted});
     lines('Proiezione basata su ipotesi dichiarate. Installazione e manutenzione escluse dal perimetro; risultati da verificare con monitoraggio.',L,Math.max(y+13,736),CW,8,{color:C.muted});
     // 2. Configurazione, costo e grafico vettoriale.
     newPage('Riepilogo della configurazione');
-    text(`ANT ${r.line} - ${num(r.power)} kVA`,L,137,21,{bold:true});
+    const summaryClientSize=Math.min(17,Math.max(10,CW/bold.widthOfTextAtSize(clean(r.client),1)));
+    const summaryClientBottom=lines(r.client,L,135,CW,summaryClientSize,{bold:true,justify:false});
+    text(`ANT ${r.line} - ${num(r.power)} kVA`,L,summaryClientBottom+6,19,{bold:true});
+    const summaryShift=summaryClientBottom-130;
     const dims=r.dimensions?`${r.dimensions.join(' x ')} cm`:'Non disponibili';
     const specs=[['Cabinet',r.cabinet],['Cloud acquistato',`${r.cloudYears} ${r.cloudYears===1?'anno':'anni'} / primo gratuito`],['Dimensioni',dims],['Peso',r.weight?`${num(r.weight)} kg`:'Non disponibile'],['Prelievo / FP',`${num(r.consumption)} kWh / ${num(data.factor)}`],['Prezzo iniziale',`${num(r.price)} €/kWh`]];
-    let sy=175;for(let i=0;i<specs.length;i++){const col=i%2;const yy=sy+Math.floor(i/2)*35;text(specs[i][0],L+col*265,yy,8,{color:C.muted});text(specs[i][1],L+col*265,yy+12,10,{bold:true});}
+    let sy=175+summaryShift;for(let i=0;i<specs.length;i++){const col=i%2;const yy=sy+Math.floor(i/2)*35;text(specs[i][0],L+col*265,yy,8,{color:C.muted});text(specs[i][1],L+col*265,yy+12,10,{bold:true});}
     const costRows=r.rows.map(row=>[row.label,row.note&&row.euros===0?row.note:money(row.euros)]);
     costRows.push(['Totale investimento / IVA esclusa',money(r.investment)]);
-    table(293,['Voce della configurazione','Importo'],costRows,[355,CW-355],{rowH:23,headerH:25,size:9});
-    let dy=486;
+    let costTop=293+summaryShift;
+    if(r.sizing){
+      const z=r.sizing,supply={BT:'Bassa tensione',MT:'Media tensione',AT:'Alta tensione'};
+      const end=lines(`Fornitura: ${supply[z.supply]||z.supply}. Potenza impegnata: ${num(z.committed)} kW. Trasformatore: ${z.supply==='BT'?'non previsto (BT)':num(z.transformer)+' kVA'}. Fotovoltaico: ${z.pv?num(z.pvPower)+' kWp':'non presente'}. Interruttore generale: ${num(z.breaker)} A. Cosphi: ${num(z.factor)}.`,L,costTop-5,CW,8.4,{color:C.muted});costTop=end+10;
+    }
+    let dy=table(costTop,['Voce della configurazione','Importo'],costRows,[355,CW-355],{rowH:23,headerH:25,size:9})+22;
     text(content.definition[0],L,dy,13,{bold:true,color:C.blue});
-    dy=lines(content.definition[1],L,dy+23,CW,9,{color:C.muted})+9;
-    for(const [title,body] of content.definitionDetails){text(title,L,dy,10,{bold:true,color:C.blue});dy=lines(body,L,dy+17,CW,8.8,{color:C.muted})+9;}
-    lines('Caso semplice del piano: FP = cosphi. Il THD non viene considerato.',L,dy+3,CW,9,{bold:true});
-    if(r.includeTechnical&&!datasheet)lines(`Scheda tecnica ANT ${r.line} ${num(r.power)} kVA non disponibile tra i documenti forniti.`,L,754,CW,8,{color:C.muted});
+    dy=lines(content.definition[1],L,dy+21,CW,8.5,{color:C.muted})+9;
+    for(const [title,body] of content.definitionDetails){text(title,L,dy,10,{bold:true,color:C.blue});dy=lines(body,L,dy+16,CW,8.4,{color:C.muted})+9;}
+    dy=lines('Caso semplice del piano: FP = cosphi. Il THD non viene considerato.',L,dy+3,CW,8.5,{bold:true});
+    if(r.includeTechnical&&!datasheet)dy=lines(`Scheda tecnica ANT ${r.line} ${num(r.power)} kVA non disponibile tra i documenti forniti.`,L,dy+8,CW,8,{color:C.muted});
+    if(dy>782)throw new Error('Riepilogo troppo lungo per il formato previsto');
     newPage('Business plan / grafico del rientro');
     text(`ANT ${r.line} - ${num(r.power)} kVA`,L,137,21,{bold:true});
     const gt=205, gl=L+53, gr=R-10, gb=650;
@@ -132,8 +134,8 @@
     text(`Orizzonte ${r.horizon} anni`,L,137,21,{bold:true});
     lines(`${tax?'I flussi e i saldi includono il beneficio fiscale selezionato.':'Agevolazione fiscale esclusa.'} Prezzo energia: ${r.energyGrowth===0?'costante':`variazione nominale ${num(r.energyGrowth)}% / anno`}.`,L,169,CW,9,{color:C.muted});
     const ledger=main.rows.map((row,i)=>[String(i),i===0?'-':new Intl.NumberFormat('it-IT',{maximumFractionDigits:4}).format(row.price),money(row.net+(tax?row.tax:0)),money(reference.rows[i].net+(tax?reference.rows[i].tax:0)),money(row[flowKey]),money(reference.rows[i][flowKey])]);
-    table(204,['Anno','Prezzo €/kWh','Flusso FP','Flusso media','Saldo FP','Saldo media'],ledger,[32,68,100,100,108,CW-408],{rowH:23,headerH:35,size:7.8,numeric:true,stripe:true,primaryColumns:[2,4]});
-    lines('Anno 0: esborso iniziale. Anni successivi: energia evitata valorizzata al prezzo ipotizzato. Il rientro è rilevato alla prima fine esercizio con saldo non negativo; il grafico non attribuisce precisione mensile.',L,Math.min(204+35+ledger.length*23+20,755),CW,8,{color:C.muted});
+    table(204,['Anno','Prezzo €/kWh','Flusso di cassa\nstima FP','Flusso media','Saldo annuale\ncumulato FP','Saldo media'],ledger,[32,68,100,100,108,CW-408],{rowH:23,headerH:35,size:7.8,numeric:true,stripe:true,centerHeaders:true,primaryColumns:[2,4]});
+    lines('Anno 0: esborso iniziale. Il flusso di cassa riguarda l’esercizio; il saldo annuale è il cumulato a fine anno. Anni successivi: energia evitata valorizzata al prezzo ipotizzato. Il rientro è rilevato alla prima fine esercizio con saldo non negativo; il grafico non attribuisce precisione mensile.',L,Math.min(204+35+ledger.length*23+20,755),CW,8,{color:C.muted});
     // 4. Ipotesi esplicite e lettura degli indicatori.
     newPage('Ipotesi / metodo / perimetro');
     text('Come leggere il piano',L,137,21,{bold:true});

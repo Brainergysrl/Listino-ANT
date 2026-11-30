@@ -1,0 +1,4 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const L=require('../pdf-layout');
+test('VAN normalizzato: rapporto con investimento, anche negativo e nullo',()=>{assert.equal(L.npvRatio(30000,100000),.3);assert.equal(L.npvRatio(-10000,100000),-.1);assert.equal(L.npvRatio(0,100000),0);assert.equal(L.npvRatio(100,0),null);assert.equal(L.npvRatio(Infinity,100),null);});
+test('Giustificazione: prima riga ai margini, ultima riga allineata a sinistra',()=>{const draws=[],font={widthOfTextAtSize:text=>text.length};const end=L.paragraph({drawText:(text,options)=>draws.push({text,...options})},'aa bb cc dd',{x:0,top:0,width:10,size:1,font,height:100});assert.equal(end,3);assert.deepEqual(draws.map(d=>d.text),['aa','bb','cc','dd']);assert.equal(draws[2].x+2,10);assert.equal(draws[3].x,0);assert.equal(draws[3].y,97.5);});

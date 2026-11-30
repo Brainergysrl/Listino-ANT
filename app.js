@@ -4,7 +4,8 @@
   const catalogue = window.ANT_CATALOGUE;
   const money = cents => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', useGrouping: true }).format(cents / 100);
   const form = $('config');
-  let selected = null, summaryBusy = false, sheetBusy = false;
+  let selected = null, summaryBusy = false, sheetBusy = false, sizingContext = null;
+  document.addEventListener('ant:sizing', event => { sizingContext = { ...event.detail }; });
   let powerInput = $('power');
   if (catalogue.verified && catalogue.products.length) {
     // Solo tagli presenti nei PDF; le due linee condividono il selettore.
@@ -123,7 +124,7 @@
   });
   $('print').addEventListener('click', async () => {
     if (!selected || summaryBusy) return;
-    const snapshot = selected, options = {cabinet:$('cabinet').value, years:Number($('years').value)};
+    const snapshot = selected, options = {cabinet:$('cabinet').value, years:Number($('years').value), client:$('bp-client').value.trim() || $('sizing-client').value.trim(), sizing:sizingContext};
     summaryBusy = true; $('print').disabled = true;
     $('summary-pdf-status').textContent = 'Preparazione PDF riepilogo…';
     try {

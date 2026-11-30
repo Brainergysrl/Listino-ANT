@@ -16,10 +16,10 @@
   const x=W*.663,w=W*.267,top=line==='PRO'?12:87,h=53;
   const color=line==='Lite'?lib.rgb(.78,.47,.03):line==='Industry'?lib.rgb(.02,.48,.55):lib.rgb(.22,.39,.52);
   page.drawRectangle({x,y:H-top-h,width:w,height:h,color});
-  const logoSize=26,lx=x+w-logoSize-4,ly=H-top-4;
+  const logoSize=39,lx=x+w-logoSize-4,ly=H-top-(h-logoSize)/2;
   whitePaths.forEach(path=>page.drawSvgPath(path,{x:lx,y:ly,scale:logoSize/1024,color:lib.rgb(1,1,1)}));
   const rows=['Brainergy srl','Via Piemonte 14','31045 Motta di Livenza (TV)',...details.slice(2)];
-  rows.forEach((value,i)=>page.drawText(value,{x:x+5,y:H-top-6-i*7,size:6,font:regular,color:lib.rgb(1,1,1)}));
+  rows.forEach((value,i)=>page.drawText(value,{x:x+5,y:H-top-(h-(5*7+6))/2-6-i*7,size:6,font:regular,color:lib.rgb(1,1,1)}));
  }
  async function datasheet(sheet){
   if(!sheet)throw new Error('Scheda tecnica non disponibile');

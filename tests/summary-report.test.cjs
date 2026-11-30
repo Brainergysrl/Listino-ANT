@@ -13,3 +13,11 @@ test('PDF riepilogo: ogni modello produce un documento autonomo, anche con voci 
   assert.equal(doc.getAuthor(),'Brainergy');
  }
 });
+
+test('Riepilogo cliente con dimensionamento completo MT, BT e voci non quotate resta su una pagina',async()=>{
+ for(const power of [15,400,4000]){
+  const result=calculate({power,pro:power>=150,meter:true,cabinet:'IP65',years:5},catalogue);
+  const options={client:'Cliente dimostrativo srl',cabinet:'IP65',years:5,sizing:{supply:power===15?'BT':'MT',committed:200,transformer:630,pv:true,pvPower:150,breaker:1000,factor:.8}};
+  assert.equal((await PDFDocument.load(await create(result,options))).getPageCount(),1);
+ }
+});
