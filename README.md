@@ -124,7 +124,7 @@ Pulsante “Genera PDF del piano”: 5 pagine A4 con loghi ANT/Brainergy, client
 
 Verifica caso iniziale senza incentivo, 20 anni, prezzo costante: investimento 78.500 €, stima FP 16,893615% / 103.051,0538 kWh / 30.915,3161 € primo anno / TIR 39,330764% / VAN a 0% 539.806,32 €; riferimento 14% / 85.400 kWh / 25.620 € / TIR 32,519970% / VAN 433.900 €. Rientro fine anno 3 vs 4. Se agevolazione selezionata sulla base 78.500 € comprensiva di trasporto, beneficio aggiuntivo teorico 33.912 € con aliquota 24% e maggiorazione 180%, distribuito negli esercizi.
 
-Test aggiornati: 78 complessivi, inclusa costruzione del PDF e apertura di cinque pagine dal documento prodotto, oltre a TIR/VAN, variazioni nominali positive/negative, scaglioni e trasporto, residui fiscali, null/zero, durate, FP e confronto.
+Test aggiornati: 79 complessivi, inclusa costruzione del PDF e apertura di cinque pagine dal documento prodotto, oltre a TIR/VAN, variazioni nominali positive/negative, scaglioni e trasporto, residui fiscali, null/zero, durate, FP e confronto.
 
 
 ### Riferimenti tecnici e allegato PDF
@@ -170,7 +170,7 @@ Portata ANT commerciale ipotizzata = kVA × 1,7. Se il generale è superiore, il
 
 Il modello viene applicato al configuratore esistente; cabinet, cloud e altre opzioni restano modificabili. Un avviso distingue le modifiche manuali dalla proposta iniziale e aggiorna il confronto delle portate sul modello attuale. Cliente e FP passano al piano; il consumo annuo passa solo se acquisito con il calcolo da energie, altrimenti viene lasciato da compilare (nessun riuso del consumo del precedente esempio). I dati iniziali di fornitura sono riportati nel metodo del PDF, distinguendo proposta e configurazione finale. Nessuna persistenza o invio dati esterno.
 
-Verifiche: 78 test complessivi, flusso browser BT/MT, FTV condizionale, dati mancanti, cosphi da energie, PRO minimo, fuori catalogo, modifica manuale, passaggio al piano e PDF reale. Desktop 1440 px e mobile 390 px senza overflow orizzontale.
+Verifiche: 79 test complessivi, flusso browser BT/MT, FTV condizionale, dati mancanti, cosphi da energie, PRO minimo, fuori catalogo, modifica manuale, passaggio al piano e PDF reale. Desktop 1440 px e mobile 390 px senza overflow orizzontale.
 
 
 ### Dati cliente e composizione PDF
@@ -179,6 +179,8 @@ Verifiche: 78 test complessivi, flusso browser BT/MT, FTV condizionale, dati man
 
 La testata delle schede ha il logo bianco ingrandito e il testo centrato verticalmente nella fascia scura. I paragrafi esplicativi dei PDF sono giustificati mediante `pdf-layout.js`, lasciando allineata a sinistra l’ultima riga. Titoli, etichette e valori tabellari mantengono il proprio allineamento.
 
-Nella tabella economica il VAN è espresso come «VAN / investimento iniziale (%)»: VAN in euro diviso investimento iniziale × 100, senza confonderlo con il TIR. Con investimento nullo il rapporto è non definibile. Il VAN monetario resta esplicitato nella lettura del risultato e nel confronto sul grafico. Le intestazioni dei flussi annuali sono centrate; «Prezzo €/kWh» resta su una riga. Le colonne principali sono «Flusso di cassa / stima FP» e «Saldo annuale / cumulato FP»: la seconda mantiene il saldo cumulato a fine esercizio, chiarito nella nota.
+Nella tabella economica il VAN è espresso come «VAN / investimento iniziale (%)»: VAN in euro diviso investimento iniziale × 100, senza confonderlo con il TIR. Con investimento nullo il rapporto è non definibile. Il VAN monetario resta esplicitato nella lettura del risultato e nel confronto sul grafico. Le intestazioni dei flussi annuali sono centrate; «Prezzo €/kWh» resta su una riga. Le colonne principali sono «Flusso di cassa» e «Saldo annuale»: la seconda mantiene il saldo cumulato a fine esercizio, chiarito nella nota.
 
 Ambiente del dimensionamento: Normali → IP21, Rischio incendio → IP54, Polvere e schizzi → IP65 (confermato dal titolare). Cambiando ambiente si aggiorna subito il cabinet; «Dimensiona» applica la medesima associazione. Il cabinet rimane modificabile nel configuratore. Ambiente e cabinet finale figurano nei PDF. Il grado IP non certifica da solo l’idoneità a rischio incendio; restano da verificare le condizioni dell’installazione. Per Lite i cabinet aggiuntivi conservano la dicitura «da quotare».
+
+La prima pagina del riepilogo e del piano presenta a destra la stessa foto di linea della webapp: standard per Lite/Industry, dedicata per PRO, con didascalia «Foto indicativa di linea». `product-photos.js` incorpora i PNG esistenti per il funzionamento offline. Le intestazioni delle colonne principali dei flussi sono solo «Flusso di cassa» e «Saldo annuale» per ogni orizzonte. Download browser verificati per entrambe le foto e per il piano completo predefinito a cinque anni.

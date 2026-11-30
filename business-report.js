@@ -6,6 +6,7 @@
   const content = isNode ? require('./technical-content.js') : root.ANTTechnicalContent;
   const sheets = isNode ? require('./datasheets.js') : root.ANTDatasheets;
   const branding = isNode ? require('./pdf-branding.js') : root.ANTPDFBranding;
+  const photos = isNode ? require('./product-photos.js') : root.ANTProductPhotos;
   const layout = isNode ? require('./pdf-layout.js') : root.ANTPDFLayout;
   const lib = isNode ? require('./vendor/pdf-lib.min.js') : root.PDFLib;
   const num = v => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2, useGrouping: true }).format(v);
@@ -88,11 +89,14 @@
     newPage('Riepilogo della configurazione');
     const summaryClientSize=Math.min(17,Math.max(10,CW/bold.widthOfTextAtSize(clean(r.client),1)));
     const summaryClientBottom=lines(r.client,L,135,CW,summaryClientSize,{bold:true,justify:false});
+    const productPhoto=await pdf.embedPng(photos.forLine(r.line));
+    imageFit(productPhoto,R-90,summaryClientBottom+6,90,123);
+    text('Foto indicativa di linea',R-90,summaryClientBottom+132,6,{color:C.muted});
     text(`ANT ${r.line} - ${num(r.power)} kVA`,L,summaryClientBottom+6,19,{bold:true});
     const summaryShift=summaryClientBottom-130;
     const dims=r.dimensions?`${r.dimensions.join(' x ')} cm`:'Non disponibili';
     const specs=[['Cabinet / ambiente',`${r.cabinet}${r.sizing?.environmentLabel?' · '+r.sizing.environmentLabel:''}`],['Cloud acquistato',`${r.cloudYears} ${r.cloudYears===1?'anno':'anni'} / primo gratuito`],['Dimensioni',dims],['Peso',r.weight?`${num(r.weight)} kg`:'Non disponibile'],['Prelievo / FP',`${num(r.consumption)} kWh / ${num(data.factor)}`],['Prezzo iniziale',`${num(r.price)} €/kWh`]];
-    let sy=175+summaryShift;for(let i=0;i<specs.length;i++){const col=i%2;const yy=sy+Math.floor(i/2)*35;text(specs[i][0],L+col*265,yy,8,{color:C.muted});text(specs[i][1],L+col*265,yy+12,10,{bold:true});}
+    let sy=175+summaryShift;for(let i=0;i<specs.length;i++){const col=i%2;const yy=sy+Math.floor(i/2)*35;text(specs[i][0],L+col*205,yy,8,{color:C.muted});text(specs[i][1],L+col*205,yy+12,10,{bold:true});}
     const costRows=r.rows.map(row=>[row.label,row.note&&row.euros===0?row.note:money(row.euros)]);
     costRows.push(['Totale investimento / IVA esclusa',money(r.investment)]);
     let costTop=293+summaryShift;
@@ -134,7 +138,7 @@
     text(`Orizzonte ${r.horizon} anni`,L,137,21,{bold:true});
     lines(`${tax?'I flussi e i saldi includono il beneficio fiscale selezionato.':'Agevolazione fiscale esclusa.'} Prezzo energia: ${r.energyGrowth===0?'costante':`variazione nominale ${num(r.energyGrowth)}% / anno`}.`,L,169,CW,9,{color:C.muted});
     const ledger=main.rows.map((row,i)=>[String(i),i===0?'-':new Intl.NumberFormat('it-IT',{maximumFractionDigits:4}).format(row.price),money(row.net+(tax?row.tax:0)),money(reference.rows[i].net+(tax?reference.rows[i].tax:0)),money(row[flowKey]),money(reference.rows[i][flowKey])]);
-    table(204,['Anno','Prezzo €/kWh','Flusso di cassa\nstima FP','Flusso media','Saldo annuale\ncumulato FP','Saldo media'],ledger,[32,68,100,100,108,CW-408],{rowH:23,headerH:35,size:7.8,numeric:true,stripe:true,centerHeaders:true,primaryColumns:[2,4]});
+    table(204,['Anno','Prezzo €/kWh','Flusso di cassa','Flusso media','Saldo annuale','Saldo media'],ledger,[32,68,100,100,108,CW-408],{rowH:23,headerH:35,size:7.8,numeric:true,stripe:true,centerHeaders:true,primaryColumns:[2,4]});
     lines('Anno 0: esborso iniziale. Il flusso di cassa riguarda l’esercizio; il saldo annuale è il cumulato a fine anno. Anni successivi: energia evitata valorizzata al prezzo ipotizzato. Il rientro è rilevato alla prima fine esercizio con saldo non negativo; il grafico non attribuisce precisione mensile.',L,Math.min(204+35+ledger.length*23+20,755),CW,8,{color:C.muted});
     // 4. Ipotesi esplicite e lettura degli indicatori.
     newPage('Ipotesi / metodo / perimetro');
