@@ -90,8 +90,8 @@
     const summaryClientSize=Math.min(17,Math.max(10,CW/bold.widthOfTextAtSize(clean(r.client),1)));
     const summaryClientBottom=lines(r.client,L,135,CW,summaryClientSize,{bold:true,justify:false});
     const productPhoto=await pdf.embedPng(photos.forLine(r.line));
-    imageFit(productPhoto,R-90,summaryClientBottom+6,90,123);
-    text('Foto indicativa di linea',R-90,summaryClientBottom+132,6,{color:C.muted});
+    imageFit(productPhoto,R-104,summaryClientBottom+6,104,155);
+    text('Foto indicativa di linea',R-104,summaryClientBottom+164,6,{color:C.muted});
     text(`ANT ${r.line} - ${num(r.power)} kVA`,L,summaryClientBottom+6,19,{bold:true});
     const summaryShift=summaryClientBottom-130;
     const dims=r.dimensions?`${r.dimensions.join(' x ')} cm`:'Non disponibili';
@@ -99,7 +99,7 @@
     let sy=175+summaryShift;for(let i=0;i<specs.length;i++){const col=i%2;const yy=sy+Math.floor(i/2)*35;text(specs[i][0],L+col*205,yy,8,{color:C.muted});text(specs[i][1],L+col*205,yy+12,10,{bold:true});}
     const costRows=r.rows.map(row=>[row.label,row.note&&row.euros===0?row.note:money(row.euros)]);
     costRows.push(['Totale investimento / IVA esclusa',money(r.investment)]);
-    let costTop=293+summaryShift;
+    let costTop=Math.max(293+summaryShift,summaryClientBottom+180);
     if(r.sizing){
       const z=r.sizing,supply={BT:'Bassa tensione',MT:'Media tensione',AT:'Alta tensione'};
       const end=lines(`Fornitura: ${supply[z.supply]||z.supply}. Potenza impegnata: ${num(z.committed)} kW. Trasformatore: ${z.supply==='BT'?'non previsto (BT)':num(z.transformer)+' kVA'}. Fotovoltaico: ${z.pv?num(z.pvPower)+' kWp':'non presente'}. Interruttore generale: ${num(z.breaker)} A. Cosphi: ${num(z.factor)}.`,L,costTop-5,CW,8.4,{color:C.muted});costTop=end+10;

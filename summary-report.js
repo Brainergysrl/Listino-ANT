@@ -39,8 +39,8 @@
       cursor=wrap(options.client,L,cursor,R-L,clientSize,{bold:true,justify:false})+5;
     }
     const productPhoto=await doc.embedPng(photos.forLine(result.line));
-    image(productPhoto,R-90,cursor,90,112);
-    text('Foto indicativa di linea',R-90,cursor+115,6,{muted:true});
+    image(productPhoto,R-104,cursor,104,145);
+    text('Foto indicativa di linea',R-104,cursor+148,6,{muted:true});
     text(`ANT ${result.line} - ${fmt(result.power)} kVA`,L,cursor,19,{bold:true});
     cursor+=29;
     text(`Data: ${options.date || new Date().toLocaleDateString('it-IT')}`,L,cursor,8,{muted:true});cursor+=22;
