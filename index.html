@@ -109,7 +109,7 @@
         <div class="bp-input-grid">
           <fieldset><legend>01 · Durata, consumi e risparmio</legend>
             <label for="bp-client">Nome del cliente</label><input id="bp-client" maxlength="120" placeholder="Ragione sociale" required>
-            <label for="bp-horizon">Orizzonte del business plan</label><select id="bp-horizon"><option value="5">5 anni</option><option value="10">10 anni</option><option value="20" selected>20 anni</option></select>
+            <label for="bp-horizon">Orizzonte del business plan</label><select id="bp-horizon"><option value="5" selected>5 anni</option><option value="10">10 anni</option><option value="20">20 anni</option></select>
             <label for="bp-kwh">Prelievo annuo · kWh</label><input id="bp-kwh" inputmode="decimal" value="610000" required>
             <label for="bp-cosphi">FP / cosphi di bolletta · maggiore di 0, fino a 1</label><input id="bp-cosphi" inputmode="decimal" value="0,70" required><p class="help">Il valore di bolletta è assunto rappresentativo del fattore di potenza nel modello semplificato, senza distinguere sfasamento e armoniche. La taglia di ANT resta quella selezionata.</p>
             <label for="bp-price">Costo evitabile dell’energia · €/kWh</label><input id="bp-price" inputmode="decimal" value="0,30" required><p class="help">Materia energia del caso iniziale: 0,30 €/kWh. Inserire le sole componenti che diminuiscono con i kWh; IVA e costi fissi esclusi.</p>
