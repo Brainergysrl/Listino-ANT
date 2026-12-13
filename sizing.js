@@ -20,7 +20,8 @@
   let valid=false;
   try{M.calculate(inputData(),window.ANT_CATALOGUE);valid=true;}catch(_){}
   $('sizing-submit').disabled=!valid;
-  $('sizing-status').textContent=valid?(lastResult?'Dati aggiornati: premi “Dimensiona” per applicarli al configuratore.':'Dati completi. Premi “Dimensiona” per scegliere il modello ANT.'):'Completa i dati per attivare il dimensionamento.';
+  const status=valid?(lastResult?'Dati aggiornati: premi “Dimensiona” per applicarli al configuratore.':'Dati completi. Premi “Dimensiona” per scegliere il modello ANT.'):'Completa i dati per attivare il dimensionamento.';
+  if($('sizing-status').textContent!==status)$('sizing-status').textContent=status;
   $('sizing-result').hidden=true;
  }
  $('sizing-factor-toggle').addEventListener('click',()=>{energyMode=!energyMode;update();(energyMode?$('sizing-active'):$('sizing-factor')).focus();});
@@ -32,7 +33,7 @@
   const box=$('sizing-result');box.replaceChildren();box.hidden=false;
   if(result.outOfRange){paragraph(`Potenza richiesta: ${num(result.requiredKva)} kVA. Nessun taglio di catalogo sufficiente: dimensionamento da concordare con il tecnico. La configurazione corrente non è stata modificata.`,'sizing-warning');$('sizing-status').textContent='Richiesta oltre i tagli disponibili.';return;}
   lastResult=result;
-  const title=document.createElement('h3');title.textContent=`ANT ${result.product.line} · ${num(result.product.power)} kVA`;box.append(title);
+  const title=document.createElement('h3');title.textContent=`ANT ${result.product.line} · ${num(result.product.power)} kVA`;title.tabIndex=-1;box.append(title);
   paragraph(`(${num(result.input.committed)} kW impegnati + ${num(result.input.pv?result.input.pvPower:0)} kWp FTV) / 0,8 = ${num(result.requiredKva)} kVA. Taglio selezionato per eccesso.`);
   paragraph(`Ambiente: ${result.input.environmentLabel}. Cabinet proposto: ${result.cabinet}, modificabile nel configuratore. ${result.input.environment==='fire'?'Il grado IP non attesta da solo l’idoneità a un ambiente a rischio incendio.':''}`);
   paragraph(`FP / cosphi ${num(result.input.factor)}: ${result.requirePro?'linea PRO perché inferiore a 0,85.':'linea '+result.product.line+'.'} Portata ANT secondo il criterio indicato: ${num(result.product.power)} × 1,7 = ${num(result.antCurrent)} A.`);
@@ -46,6 +47,7 @@
   $('power').value=String(result.product.power);$('pro').checked=result.product.line==='PRO';$('cabinet').value=result.cabinet;$('power').dispatchEvent(new Event('change',{bubbles:true}));
   applying=false;protection(result.product.power);
   document.dispatchEvent(new CustomEvent('ant:sizing',{detail:{...result.input,activeEnergy:energyMode?M.parse($('sizing-active').value):null,reactiveEnergy:energyMode?M.parse($('sizing-reactive').value):null,proposedPower:result.product.power,proposedLine:result.product.line}}));
+  title.focus({preventScroll:true});title.scrollIntoView({block:'nearest'});
   $('sizing-status').textContent='Modello applicato. Cliente e cosphi trasferiti al business plan; consumo annuo trasferito se calcolato dalla bolletta.';
  });
  document.addEventListener('ant:configuration',event=>{if(applying||!lastResult)return;if(event.detail)protection(event.detail.power);const note=$('sizing-manual-note');if(note)note.hidden=event.detail?.power===lastResult.product.power&&event.detail?.line===lastResult.product.line;});

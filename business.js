@@ -35,7 +35,7 @@
   }
   function setStatus(text, complete = false) {
     $('bp-status').hidden = !text;
-    $('bp-status').textContent = text;
+    if ($('bp-status').textContent !== text) $('bp-status').textContent = text;
     $('bp-status').classList.toggle('complete', complete);
   }
   function syncFields() {

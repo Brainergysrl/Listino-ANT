@@ -48,7 +48,7 @@
     $('meter').disabled = !result.meterAvailable;
     $('meter').checked = result.meter;
     $('meter-help').textContent = result.pro ? 'Meter incluso in PRO. Opzione aggiuntiva disabilitata.' : result.meterAvailable ? 'Accessorio disponibile per questo taglio.' : result.product?.meter === false ? 'Meter MID non disponibile per questo taglio.' : 'Disponibilità da verificare sul listino.';
-    document.documentElement.style.setProperty('--accent', { Lite: '#b48a00', Industry: '#009b9c', PRO: '#0078ce' }[result.line]);
+    document.documentElement.style.setProperty('--accent', { Lite: '#806000', Industry: '#009b9c', PRO: '#0078ce' }[result.line]);
     $('line-name').textContent = result.line;
     const photo = $('product-photo');
     const photoSource = result.pro ? 'assets/ant-pro.png' : 'assets/ant-standard.png';
