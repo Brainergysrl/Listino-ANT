@@ -20,7 +20,7 @@
     const regular = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
     const ant = await doc.embedPng(assets.ant), brain = await doc.embedPng(assets.brainergy);
     const page = doc.addPage([595.28,841.89]);
-    const C = {ink:rgb(.09,.14,.18), muted:rgb(.39,.44,.48), blue:rgb(0,.38,.65), line:rgb(.85,.89,.91), pale:rgb(.92,.96,.99)};
+    const C = layout.palette(rgb);
     const H=841.89,L=40,R=555.28;
     function text(value,x,top,size=10,options={}) {
       const font=options.bold?bold:regular, str=clean(value);
@@ -54,15 +54,18 @@
     data.forEach(([label,value],i)=>{const x=L+(i%3)*(R-L)/3,y=cursor+Math.floor(i/3)*27;text(label,x,y,7.5,{muted:true});text(value,x,y+11,9.5,{bold:true});});
     cursor+=Math.ceil(data.length/3)*27+13;
     let y=cursor;
-    text('Voce della configurazione',L,y,8.5,{bold:true});text('Importo IVA esclusa',R,y,8.5,{bold:true,right:true});line(y+18);y+=26;
+    layout.panel(page,{x:L,top:y-5,width:R-L,height:23,color:C.paper});
+    text('Voce della configurazione',L+8,y,9.5,{bold:true});text('Importo IVA esclusa',R-8,y,9.5,{bold:true,right:true});line(y+18);y+=26;
+    let rowIndex=0;
     for(const row of result.rows){
       const value=row.cents===null?'Da quotare':row.cents===0&&row.note?row.note:money(row.cents);
-      const end=wrap(row.label,L,y,335,9,{justify:false});
-      text(value,R,y,9,{right:true,bold:true});
+      if(rowIndex++ % 2 === 0) layout.panel(page,{x:L,top:y-5,width:R-L,height:20,color:C.paper});
+      const end=wrap(row.label,L+8,y,327,9.5,{justify:false});
+      text(value,R-8,y,9.5,{right:true,bold:true});
       y=Math.max(y+22,end+7);line(y-7);
     }
     y+=7;
-    page.drawRectangle({x:L,y:H-y-50,width:R-L,height:50,color:C.pale});
+    layout.panel(page,{x:L,top:y,width:R-L,height:50,color:C.pale,border:C.line,accent:C.blue});
     text(result.total===null?'IMPORTO PARZIALE':'TOTALE CONFIGURAZIONE',L+14,y+9,8,{bold:true,blue:true});
     text(money(result.subtotal),R-14,y+22,20,{bold:true,right:true,blue:true});
     y+=61;

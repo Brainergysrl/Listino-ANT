@@ -19,6 +19,21 @@
   }
   return y;
  }
+ // Colori condivisi con il configuratore. Le tinte chiare restano leggibili in stampa.
+ function palette(rgb) {
+  const hex = value => rgb(...value.match(/../g).map(channel => parseInt(channel, 16) / 255));
+  return {
+   ink: hex('172b38'), muted: hex('526574'), blue: hex('075b96'),
+   paper: hex('f3f7fa'), pale: hex('edf5fb'), line: hex('d4dfe6'),
+   grey: hex('546575'), orange: hex('a64e0a'), green: hex('087054'),
+   white: hex('ffffff')
+  };
+ }
+ function panel(page, {x,top,width,height,color,border,accent}) {
+  const y = page.getHeight()-top-height;
+  page.drawRectangle({x,y,width,height,color,borderColor:border,borderWidth:border ? .7 : 0});
+  if(accent) page.drawRectangle({x,y,width:3,height,color:accent});
+ }
  function npvRatio(npv,investment){return Number.isFinite(npv)&&Number.isFinite(investment)&&investment>0?npv/investment:null;}
- const api={paragraph,npvRatio};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ANTPDFLayout=api;
+ const api={paragraph,npvRatio,palette,panel};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ANTPDFLayout=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

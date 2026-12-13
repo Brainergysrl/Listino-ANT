@@ -9,7 +9,7 @@
   const {width:W,height:H}=page.getSize(),R=W-40;
   function image(img,x,top,w,h){const scale=Math.min(w/img.width,h/img.height);page.drawImage(img,{x,y:H-top-img.height*scale,width:img.width*scale,height:img.height*scale});}
   image(ant,40,24,110,58);image(brain,R-66,18,66,66);
-  details.forEach((value,i)=>page.drawText(value,{x:R-75-regular.widthOfTextAtSize(value,7.8),y:H-25-i*10-7.8,size:7.8,font:regular,color:lib.rgb(.55,.55,.55)}));
+  details.forEach((value,i)=>page.drawText(value,{x:R-75-regular.widthOfTextAtSize(value,7.8),y:H-25-i*10-7.8,size:7.8,font:regular,color:lib.rgb(82/255,101/255,116/255)}));
  }
  function sheetHeader(page,line,regular){
   const {width:W,height:H}=page.getSize();

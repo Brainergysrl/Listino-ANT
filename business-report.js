@@ -22,7 +22,7 @@
     pdf.setTitle(`Business plan ANT - ${data.report.client}`); pdf.setAuthor('Brainergy'); pdf.setSubject('Confronto di scenari economici di efficientamento energetico'); pdf.setCreator('Configuratore ANT / Brainergy');
     const regular = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
     const ant = await pdf.embedPng(assets.ant), brain = await pdf.embedPng(assets.brainergy);
-    const C = { ink: rgb(.09,.14,.18), muted: rgb(.39,.44,.48), blue: rgb(0,.38,.65), pale: rgb(.92,.96,.99), line: rgb(.85,.89,.91), grey: rgb(.55,.59,.62), orange: rgb(.85,.42,.07), green: rgb(.04,.43,.32), paper: rgb(.96,.97,.98) };
+    const C = layout.palette(rgb);
     const W = 595.28, H = 841.89, L = 40, R = W - 40, CW = R - L;
     const r = data.report, main = data.model, reference = data.reference, tax = Boolean(main.tax), flowKey = tax ? 'withTax' : 'base';
     const datasheet = r.includeTechnical ? await sheets.load(r.line, r.power) : null;
@@ -44,19 +44,37 @@
       text(section.toUpperCase(),L,109,9,{bold:true,color:C.blue});
     }
     function table(top, headers, rows, widths, opts={}) {
-      const rowH=opts.rowH||27, headerH=opts.headerH||32, primary=opts.primaryColumns||[1];let x=L;
-      headers.forEach((h,i)=>{box(x,top,widths[i],headerH,primary.includes(i)?C.pale:C.paper);
-        const color=primary.includes(i)?C.blue:C.muted;
-        if(opts.centerHeaders){const rows=String(h).split('\n');rows.forEach((label,j)=>text(label,x+widths[i]/2,top+(headerH-rows.length*11)/2+j*11,Math.min(8,(widths[i]-8)/bold.widthOfTextAtSize(clean(label),1)),{bold:true,color,center:true}));}
-        else lines(h,x+9,top+8,widths[i]-18,8,{bold:true,color,justify:false});x+=widths[i];});
-      let y=top+headerH;
-      for(const row of rows){x=L;
-        row.forEach((value,i)=>{if(primary.includes(i))box(x,y,widths[i],rowH,C.pale);else if(opts.stripe&&Math.round((y-top-headerH)/rowH)%2===0)box(x,y,widths[i],rowH,C.paper);
-          const fontSize=opts.size||9;const isRight=opts.numeric&&i>0;
-          if(isRight) text(value,x+widths[i]-8,y+8,fontSize,{right:true,bold:primary.includes(i),color:primary.includes(i)?C.blue:C.ink});
-          else lines(value,x+9,y+8,widths[i]-18,fontSize,{bold:primary.includes(i),color:primary.includes(i)?C.blue:C.ink,justify:false});x+=widths[i];});
-        line(L,y+rowH,R,y+rowH);y+=rowH;
-      }return y;
+      const rowH = opts.rowH || 27, headerH = opts.headerH || 32;
+      const primary = opts.primaryColumns || [1];
+      let x = L;
+      headers.forEach((heading, i) => {
+        const highlight = primary.includes(i);
+        const width = widths[i], color = highlight ? C.blue : C.ink;
+        box(x, top, width, headerH, highlight ? C.pale : C.paper);
+        const size = Math.min(9, (width - 14) / bold.widthOfTextAtSize(clean(heading), 1));
+        text(heading, opts.centerHeaders ? x + width / 2 : x + 7, top + (headerH - size) / 2 - 1,
+          size, {bold:true, color, center:opts.centerHeaders});
+        x += width;
+      });
+      line(L,top+headerH,R,top+headerH,C.line,1);
+      let y = top + headerH;
+      rows.forEach((row, rowIndex) => {
+        x = L;
+        row.forEach((value, i) => {
+          const highlight = primary.includes(i), width = widths[i];
+          if (highlight || rowIndex % 2 === 0) box(x, y, width, rowH, highlight ? C.pale : C.paper);
+          const font = highlight ? bold : regular;
+          const size = Math.min(opts.size || 9.5, (width - 14) / font.widthOfTextAtSize(clean(value), 1));
+          const numeric = opts.numeric && i > 0;
+          const center = opts.numeric && i === 0;
+          text(value, numeric ? x + width - 7 : center ? x + width / 2 : x + 7,
+            y + (rowH - size) / 2 - 1, size, {right:numeric, center, bold:highlight, color:highlight ? C.blue : C.ink});
+          x += width;
+        });
+        y += rowH;
+        line(L,y,R,y);
+      });
+      return y;
     }
     // 1. Proposta e confronto economico.
     newPage('Business plan / efficienza energetica');
@@ -64,7 +82,7 @@
     const clientBottom=lines(r.client,L,136,CW,clientSize,{bold:true});
     text(`ANT ${r.line} ${num(r.power)} kVA  /  ${r.horizon} anni`,L,clientBottom+6,13,{color:C.muted});
     const heroTop=clientBottom+40;
-    box(L,heroTop,CW,106,C.pale);text('STIMA PRINCIPALE DA FP / COSPHI',L+18,heroTop+14,9,{bold:true,color:C.blue});
+    layout.panel(page,{x:L,top:heroTop,width:CW,height:106,color:C.pale,border:C.line,accent:C.blue});text('STIMA PRINCIPALE DA FP / COSPHI',L+18,heroTop+14,9,{bold:true,color:C.blue});
     text(`${num(data.savingPercent)}%`,L+18,heroTop+34,38,{bold:true,color:C.blue});
     text(`${num(main.energy)} kWh / anno`,L+245,heroTop+27,16,{bold:true,color:C.blue});
     text(`${money(main.gross)} / primo anno`,L+245,heroTop+53,15,{bold:true,color:C.blue});
@@ -113,23 +131,39 @@
     if(dy>782)throw new Error('Riepilogo troppo lungo per il formato previsto');
     newPage('Business plan / grafico del rientro');
     text(`ANT ${r.line} - ${num(r.power)} kVA`,L,137,21,{bold:true});
-    const gt=205, gl=L+53, gr=R-10, gb=650;
-    text('Saldo cumulato dell’investimento',L,gt-23,14,{bold:true});
-    const all=[...main.rows.map(z=>z[flowKey]),...reference.rows.map(z=>z[flowKey]),...(tax?main.rows.map(z=>z.base):[])];let low=Math.min(0,...all),high=Math.max(0,...all);if(high===low)high=low+1;const pad=(high-low)*.05;low-=pad;high+=pad;
+    const gt=230, gl=L+72, gr=R-18, gb=610;
+    layout.panel(page,{x:L,top:181,width:CW,height:493,color:C.paper,border:C.line});
+    text('Saldo cumulato dell’investimento',L+16,195,14,{bold:true});
+    const all=[...main.rows.map(z=>z[flowKey]),...reference.rows.map(z=>z[flowKey]),...(tax?main.rows.map(z=>z.base):[])];
+    const min=Math.min(0,...all), max=Math.max(0,...all);
+    const rawStep=(max-min || 1)/5, decade=10**Math.floor(Math.log10(rawStep));
+    const step=[1,2,2.5,5,10].find(multiplier=>multiplier*decade>=rawStep)*decade;
+    const low=Math.floor(min/step)*step, high=Math.ceil((max || (min===0?1:0))/step)*step;
     const gx=n=>gl+n/r.horizon*(gr-gl),gy=v=>gb-(v-low)/(high-low)*(gb-gt);
-    for(let i=0;i<=4;i++){const v=low+(high-low)*i/4;line(gl,gy(v),gr,gy(v));text(`${num(v/1000)}k €`,gl-8,gy(v)-5,7,{right:true,color:C.muted});}
-    line(gl,gy(0),gr,gy(0),C.grey,.8,[3,3]);
-    for(const n of [0,r.horizon/4,r.horizon/2,r.horizon*3/4,r.horizon])text(num(n),gx(n)-4,gb+9,8,{color:C.muted});
+    const ticks=Math.round((high-low)/step);
+    const scale=Math.abs(high)>=1000||Math.abs(low)>=1000?1000:1;
+    text(scale===1000?'Migliaia di euro':'Euro',gl,gt-16,9,{color:C.muted});
+    for(let i=0;i<=ticks;i++){
+      const v=low+i*step, zero=Math.abs(v)<step/100;
+      line(gl,gy(v),gr,gy(v),zero?C.grey:C.line,zero?1:.7);
+      text(num(zero?0:v/scale),gl-8,gy(v)-5,9,{right:true,color:C.muted});
+    }
+    const yearStep=r.horizon===5?1:r.horizon===10?2:5;
+    for(let n=0;n<=r.horizon;n+=yearStep){
+      line(gx(n),gb,gx(n),gb+4,C.grey);
+      text(num(n),gx(n),gb+9,9,{center:true,color:C.muted});
+    }
+    text('Anno',(gl+gr)/2,gb+30,9,{center:true,color:C.muted});
     for(const [scenario,color,dash] of [[reference,C.grey,[4,3]],[main,C.blue,null]]){
-      for(let i=1;i<scenario.rows.length;i++)line(gx(i-1),gy(scenario.rows[i-1][flowKey]),gx(i),gy(scenario.rows[i][flowKey]),color,color===C.blue?2.2:1.2,dash);
+      for(let i=1;i<scenario.rows.length;i++)line(gx(i-1),gy(scenario.rows[i-1][flowKey]),gx(i),gy(scenario.rows[i][flowKey]),color,color===C.blue?2.6:1.7,dash);
       const pb=tax?scenario.paybackTax:scenario.paybackBase;
       if(pb!==null)page.drawCircle({x:gx(pb),y:H-gy(scenario.rows[pb][flowKey]),size:3,color});
     }
-    if(tax)for(let i=1;i<main.rows.length;i++)line(gx(i-1),gy(main.rows[i-1].base),gx(i),gy(main.rows[i].base),C.orange,1.4,[3,3]);
+    if(tax)for(let i=1;i<main.rows.length;i++)line(gx(i-1),gy(main.rows[i-1].base),gx(i),gy(main.rows[i].base),C.orange,1.7,[2,3]);
     const legendTop = 690;
-    line(L,legendTop,L+18,legendTop,C.blue,2);text(`Stima FP ${num(data.savingPercent)}%${tax?' / con iperamm.':''}`,L+24,legendTop-5,8,{color:C.blue});line(L+210,legendTop,L+228,legendTop,C.grey,1.2,[4,3]);text(`Media ${num(data.referencePercent)}%${tax?' / con iperamm.':''}`,L+235,legendTop-5,8,{color:C.muted});
+    line(L,legendTop,L+18,legendTop,C.blue,2);text(`Stima FP ${num(data.savingPercent)}%${tax?' / con iperamm.':''}`,L+24,legendTop-5,9,{color:C.blue});line(L+210,legendTop,L+228,legendTop,C.grey,1.7,[5,3]);text(`Media ${num(data.referencePercent)}%${tax?' / con iperamm.':''}`,L+235,legendTop-5,9,{color:C.muted});
     if(tax){
-      line(L,710,L+18,710,C.orange,1.4,[3,3]);text('Stima FP / soli risparmi, senza iperammortamento',L+24,705,8,{color:C.orange});
+      line(L,710,L+18,710,C.orange,1.7,[2,3]);text('Stima FP / soli risparmi, senza iperammortamento',L+24,705,9,{color:C.orange});
       text('L’apporto dell’iperammortamento',L,735,11,{bold:true,color:C.blue});
       lines(`Beneficio fiscale nel periodo: ${money(main.tax.inHorizon)} (${r.investment?num(main.tax.inHorizon/r.investment*100):'0'}% dell’investimento). Rientro dai soli risparmi: ${year(main.paybackBase)}; con iperammortamento: ${year(main.paybackTax)}. VAN senza incentivo ${money(main.npvBase)}; con incentivo ${money(main.npvTax)}.`,L,753,CW,8.4,{color:C.muted});
     }
@@ -138,7 +172,7 @@
     text(`Orizzonte ${r.horizon} anni`,L,137,21,{bold:true});
     lines(`${tax?'I flussi e i saldi includono il beneficio fiscale selezionato.':'Agevolazione fiscale esclusa.'} Prezzo energia: ${r.energyGrowth===0?'costante':`variazione nominale ${num(r.energyGrowth)}% / anno`}.`,L,169,CW,9,{color:C.muted});
     const ledger=main.rows.map((row,i)=>[String(i),i===0?'-':new Intl.NumberFormat('it-IT',{maximumFractionDigits:4}).format(row.price),money(row.net+(tax?row.tax:0)),money(reference.rows[i].net+(tax?reference.rows[i].tax:0)),money(row[flowKey]),money(reference.rows[i][flowKey])]);
-    table(204,['Anno','Prezzo €/kWh','Flusso di cassa','Flusso media','Saldo annuale','Saldo media'],ledger,[32,68,100,100,108,CW-408],{rowH:23,headerH:35,size:7.8,numeric:true,stripe:true,centerHeaders:true,primaryColumns:[2,4]});
+    table(204,['Anno','Prezzo €/kWh','Flusso di cassa','Flusso media','Saldo annuale','Saldo media'],ledger,[32,68,100,100,108,CW-408],{rowH:23,headerH:35,size:9,numeric:true,centerHeaders:true,primaryColumns:[2,4]});
     lines('Anno 0: esborso iniziale. Il flusso di cassa riguarda l’esercizio; il saldo annuale è il cumulato a fine anno. Anni successivi: energia evitata valorizzata al prezzo ipotizzato. Il rientro è rilevato alla prima fine esercizio con saldo non negativo; il grafico non attribuisce precisione mensile.',L,Math.min(204+35+ledger.length*23+20,755),CW,8,{color:C.muted});
     // 4. Ipotesi esplicite e lettura degli indicatori.
     newPage('Ipotesi / metodo / perimetro');
