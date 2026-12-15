@@ -3,8 +3,15 @@
  const $=id=>document.getElementById(id),M=window.ANTSizingMath,form=$('sizing-form');
  const num=v=>new Intl.NumberFormat('it-IT',{maximumFractionDigits:2,useGrouping:true}).format(v);
  let energyMode=false,calculatedFactor=null,applying=false,lastResult=null;
- function protection(power){if(!lastResult)return;const current=power*1.7,limit=[...M.breakerSizes].reverse().find(v=>v<=current);const node=$('sizing-protection');node.hidden=false;node.textContent=`Portata ANT secondo il criterio 1,7: ${num(current)} A. Interruttore generale dichiarato: ${num(lastResult.input.breaker)} A.${lastResult.input.breaker>current?` Verificare ridimensionamento: taglia orientativa ${num(limit)} A, non superiore alla portata ANT; coordinamento a cura del tecnico.`:''}`;}
- function inputData(){return {client:$('sizing-client').value.trim(),supply:$('sizing-supply').value,environment:$('sizing-environment').value,committed:M.parse($('sizing-committed').value),transformer:M.parse($('sizing-transformer').value),pv:$('sizing-pv').checked,pvPower:M.parse($('sizing-pv-power').value),breaker:M.parse($('sizing-breaker').value),factor:energyMode?calculatedFactor:M.parse($('sizing-factor').value)};}
+ function protection(power){
+  const node=$('sizing-protection');
+  const breaker=lastResult?.input.breaker;
+  node.hidden=breaker==null;
+  if(node.hidden){node.textContent='';return;}
+  const current=power*1.7,limit=M.breakerSizes.findLast(v=>v<=current);
+  node.textContent=`Portata ANT secondo il criterio 1,7: ${num(current)} A. Interruttore generale dichiarato: ${num(breaker)} A.${breaker>current?` Verificare ridimensionamento: taglia orientativa ${num(limit)} A, non superiore alla portata ANT; coordinamento a cura del tecnico.`:''}`;
+ }
+ function inputData(){const breaker=$('sizing-breaker').value.trim();return {client:$('sizing-client').value.trim(),supply:$('sizing-supply').value,environment:$('sizing-environment').value,committed:M.parse($('sizing-committed').value),transformer:M.parse($('sizing-transformer').value),pv:$('sizing-pv').checked,pvPower:M.parse($('sizing-pv-power').value),breaker:breaker?(M.parse(breaker)??NaN):null,factor:energyMode?calculatedFactor:M.parse($('sizing-factor').value)};}
  function update(){
   const transformer=$('sizing-supply').value!=='BT',pv=$('sizing-pv').checked;
   $('sizing-transformer-wrap').hidden=!transformer;$('sizing-transformer').disabled=!transformer;$('sizing-transformer').required=transformer;
@@ -36,11 +43,11 @@
   const title=document.createElement('h3');title.textContent=`ANT ${result.product.line} · ${num(result.product.power)} kVA`;title.tabIndex=-1;box.append(title);
   paragraph(`(${num(result.input.committed)} kW impegnati + ${num(result.input.pv?result.input.pvPower:0)} kWp FTV) / 0,8 = ${num(result.requiredKva)} kVA. Taglio selezionato per eccesso.`);
   paragraph(`Ambiente: ${result.input.environmentLabel}. Cabinet proposto: ${result.cabinet}, modificabile nel configuratore. ${result.input.environment==='fire'?'Il grado IP non attesta da solo l’idoneità a un ambiente a rischio incendio.':''}`);
-  paragraph(`FP / cosphi ${num(result.input.factor)}: ${result.requirePro?'linea PRO perché inferiore a 0,85.':'linea '+result.product.line+'.'} Portata ANT secondo il criterio indicato: ${num(result.product.power)} × 1,7 = ${num(result.antCurrent)} A.`);
+  paragraph(`FP / cosphi ${num(result.input.factor)}: ${result.requirePro?'linea PRO perché inferiore a 0,85.':'linea '+result.product.line+'.'}${result.antCurrent===null?'':` Portata ANT secondo il criterio indicato: ${num(result.product.power)} × 1,7 = ${num(result.antCurrent)} A.`}`);
   if(result.proMinimum)paragraph('Sotto 150 kVA la linea PRO non è disponibile: proposto il primo PRO da 150 kVA per rispettare il criterio sul cosphi.','sizing-warning');
   if(result.breakerWarning)paragraph(`Si consiglia verifica del ridimensionamento dell’interruttore generale, oggi ${num(result.input.breaker)} A: riferimento ${num(result.breakerLimit)} A, taglia orientativa più vicina per difetto alla portata ANT di ${num(result.antCurrent)} A. La protezione va coordinata dal tecnico con correnti, cavi, tarature e dispositivo installato.`,'sizing-warning');
   if(result.transformerWarning)paragraph(`La richiesta calcolata di ${num(result.requiredKva)} kVA supera la potenza del trasformatore dichiarata (${num(result.input.transformer)} kVA): verificare schema e flussi con il tecnico.`,'sizing-warning');
-  paragraph('Predimensionamento secondo il criterio commerciale indicato: kWp FTV assimilati a kW ai fini della somma. Il cosphi sceglie la linea; il divisore per il taglio resta 0,8. Verificare posizione di ANT, simultaneità dei flussi e protezioni con il tecnico.');
+  paragraph(`Predimensionamento secondo il criterio commerciale indicato: kWp FTV assimilati a kW ai fini della somma. Il cosphi sceglie la linea; il divisore per il taglio resta 0,8. Verificare posizione di ANT, simultaneità dei flussi${result.antCurrent===null?'':' e protezioni'} con il tecnico.`);
   const link=document.createElement('a');link.href='#configuratore';link.textContent='Rivedi o modifica la configurazione ↓';box.append(link);
   const manual=document.createElement('p');manual.id='sizing-manual-note';manual.hidden=true;manual.textContent='Configurazione modificata manualmente: il riepilogo e il business plan usano il modello attualmente selezionato.';box.append(manual);
   applying=true;

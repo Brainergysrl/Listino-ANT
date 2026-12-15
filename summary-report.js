@@ -49,7 +49,7 @@
     const supply={BT:'Bassa tensione',MT:'Media tensione',AT:'Alta tensione'},z=options.sizing;
     const data=z?[
       ['Fornitura',supply[z.supply]||'Non disponibile'],['Potenza impegnata',`${fmt(z.committed)} kW`],['Trasformatore',z.supply==='BT'?'Non previsto (BT)':`${fmt(z.transformer)} kVA`],
-      ['Fotovoltaico',z.pv?`${fmt(z.pvPower)} kWp`:'Non presente'],['Interruttore generale',`${fmt(z.breaker)} A`],['FP / cosphi',fmt(z.factor)]
+      ['Fotovoltaico',z.pv?`${fmt(z.pvPower)} kWp`:'Non presente'],...(z.breaker>0?[['Interruttore generale',`${fmt(z.breaker)} A`]]:[]),['FP / cosphi',fmt(z.factor)]
     ]:[['Dati del dimensionamento','Non disponibili']];
     data.forEach(([label,value],i)=>{const x=L+(i%3)*(R-L)/3,y=cursor+Math.floor(i/3)*27;text(label,x,y,7.5,{muted:true});text(value,x,y+11,9.5,{bold:true});});
     cursor+=Math.ceil(data.length/3)*27+13;

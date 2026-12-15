@@ -11,6 +11,7 @@
  document.querySelectorAll('.sizing-field').forEach((field,i)=>{const el=field.querySelector('input,select'),help=field.querySelector('.help');if(el&&help){help.id=help.id||'sizing-help-'+i;describe(el,help.id);}});
  function active(el){return !el.disabled&&!el.readOnly&&!el.closest('[hidden]');}
  function error(el){
+  if(el.id==='sizing-breaker'&&!el.value.trim())return '';
   if(el.id==='sizing-client')return el.value.trim()?'':'Inserisci la ragione sociale del cliente.';
   const zeroAllowed=el.id==='sizing-reactive';
   if(el.value.trim().startsWith('-'))return zeroAllowed?'Inserisci un valore maggiore o uguale a zero.':'Inserisci un valore maggiore di zero.';
@@ -27,7 +28,7 @@
  }
  function pending(){
   const missing=[];
-  for(const id of ids){const el=$(id);el.required=active(el);if(!active(el)){clear(el);continue;}const message=error(el);if(!message)clear(el);if(message)missing.push(labels[id]);}
+  for(const id of ids){const el=$(id);el.required=active(el)&&id!=='sizing-breaker';if(!active(el)){clear(el);continue;}const message=error(el);if(!message)clear(el);if(message)missing.push(labels[id]);}
   const text=missing.length?'Da completare: '+missing.join(' · ')+'.':'';
   if($('sizing-pending').textContent!==text)$('sizing-pending').textContent=text;
  }

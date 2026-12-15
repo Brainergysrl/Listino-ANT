@@ -19,3 +19,14 @@ test('Il catalogo deve essere verificato',()=>{assert.throws(()=>M.calculate(bas
 
 test('Ambiente: cabinet automatico e contesto trasferito al piano',()=>{for(const [environment,cabinet,label] of [['normal','IP21','Normali'],['fire','IP54','Rischio incendio'],['dust','IP65','Polvere e schizzi']]){const r=run({environment});assert.equal(r.cabinet,cabinet);assert.equal(r.input.environmentLabel,label);assert.equal(r.product.power,500);}});
 test('Ambiente predefinito normale; scelta sconosciuta rifiutata',()=>{assert.equal(run({}).cabinet,'IP21');assert.throws(()=>run({environment:'IP61'}));});
+
+test('Portata facoltativa: la taglia ANT viene scelta senza calcolare il confronto',()=>{
+ for(const breaker of [null,undefined]){
+  const result=run({breaker});
+  assert.equal(result.product.power,500);
+  assert.equal(result.input.breaker,null);
+  assert.equal(result.antCurrent,null);
+  assert.equal(result.breakerLimit,null);
+  assert.equal(result.breakerWarning,false);
+ }
+});
